@@ -1,0 +1,17 @@
+{
+  "name": "Ứng dụng hỗ trợ điều dưỡng",
+  "short_name": "Hỗ trợ điều dưỡng",
+  "description": "Công cụ tính nhanh và phiếu đánh giá người bệnh cho điều dưỡng.",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B2259",
+  "theme_color": "#0B2259",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

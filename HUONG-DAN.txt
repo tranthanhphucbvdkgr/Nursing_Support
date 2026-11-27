@@ -1,0 +1,48 @@
+ỨNG DỤNG HỖ TRỢ ĐIỀU DƯỠNG - HƯỚNG DẪN TẠO APP TRÊN ĐIỆN THOẠI
+Tác giả: Cử nhân Điều dưỡng TRẦN THANH PHÚC - Khoa Mắt, Trung tâm Y tế Giồng Riềng
+
+1. TRONG GÓI NÀY CÓ GÌ
+- index.html            : toàn bộ ứng dụng (một file, đã nhúng sẵn logo)
+- manifest.webmanifest  : khai báo để điện thoại cài như một app (PWA)
+- sw.js                 : lưu sẵn file để dùng được khi không có mạng
+- icons/                : biểu tượng app (192, 512, maskable 512)
+
+2. DÙNG THỬ NGAY TRÊN MÁY TÍNH
+Giải nén, bấm đúp file index.html. Ứng dụng chạy luôn, không cần cài đặt.
+(Khi mở kiểu này chưa lưu sẵn để dùng offline; phần đó cần mục 3.)
+
+3. CÁCH A - CÀI THÀNH APP TỪ TRÌNH DUYỆT (nhanh nhất, khuyên dùng)
+Bước 1. Đưa cả thư mục lên một nơi chạy HTTPS miễn phí, ví dụ:
+        - Netlify Drop (app.netlify.com/drop): kéo thả thư mục đã giải nén vào trang.
+        - Cloudflare Pages, GitHub Pages, Firebase Hosting...
+        Bạn sẽ nhận được một địa chỉ dạng https://ten-cua-ban.netlify.app
+Bước 2. Trên điện thoại:
+        - Android (Chrome): mở địa chỉ > nút 3 chấm > "Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính".
+        - iPhone (Safari): mở địa chỉ > nút Chia sẻ > "Thêm vào MH chính".
+Bước 3. Mở app từ biểu tượng trên màn hình. Sau lần mở đầu tiên có mạng, app dùng được cả khi mất mạng.
+
+4. CÁCH B - ĐÓNG GÓI THÀNH FILE APK ĐỂ CÀI/PHÂN PHỐI
+Ưu tiên PWABuilder (pwabuilder.com): dán địa chỉ HTTPS ở mục 3 > "Package for stores" > Android > tải về.
+Cách này dùng Chrome bên trong app nên nút Lưu (.docx) hoạt động như trong trình duyệt.
+
+Nếu dùng Capacitor (cần cài Node.js):
+        npm init -y
+        npm i @capacitor/core @capacitor/cli @capacitor/android
+        npx cap init "Hỗ trợ điều dưỡng" vn.dieuduong.hotro --web-dir=www
+        (tạo thư mục www rồi chép index.html, manifest.webmanifest, sw.js, icons vào đó)
+        npx cap add android
+        npx cap sync
+        npx cap open android      (mở Android Studio, chọn Build > Build APK)
+
+Các dịch vụ "đổi web thành app" (WebIntoApp, AppsGeyser...) nhận được file zip này, nhưng nhiều dịch vụ dùng WebView
+nên nút Lưu (.docx) có thể không tải được file. Nếu gặp tình huống này, dùng Cách A hoặc PWABuilder.
+
+5. NÚT LƯU / LÀM MỚI TRONG TAB "ĐÁNH GIÁ NGƯỜI BỆNH"
+- Lưu / Save (.docx): tạo file Word ngay trên thiết bị, tên dạng Danh-gia-NB_Ten-Nguoi-Benh_NgayGio.docx.
+  File nằm trong thư mục Tải xuống. Trên điện thoại có thêm nút "Chia sẻ file" để chọn nơi lưu (Tệp, Drive, Zalo...).
+- Làm mới: xóa toàn bộ dữ liệu đã nhập (bấm 2 lần để xác nhận).
+- Dữ liệu người bệnh chỉ nằm trên thiết bị, không gửi đi đâu và không tự lưu. Hãy bấm Lưu trước khi Làm mới hoặc đóng app.
+
+6. LƯU Ý CHUYÊN MÔN
+Ngưỡng cảnh báo và công thức chỉ để tham khảo nhanh. Luôn đối chiếu y lệnh, phác đồ và quy trình của đơn vị.
+Kết quả cân nặng, chiều cao lý tưởng của trẻ em là ước tính, cần đối chiếu biểu đồ tăng trưởng WHO.
