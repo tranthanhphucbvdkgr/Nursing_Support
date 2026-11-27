@@ -1,7 +1,7 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0B2259"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Hỗ trợ điều dưỡng"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/png" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{-webkit-text-size-adjust:100%}body{margin:0}img{max-width:100%}</style></head><body>
 <title>Ứng dụng hỗ trợ điều dưỡng</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="fonts.css">
 <style>
 :root{
   /* Layout: navy header band (logo left, title centred) over a toolbar and a 3-column card grid; the last card (MAP) spans the full row. */
@@ -177,6 +177,15 @@ button,input{font-family:inherit}
 .ta{width:100%;min-height:110px;resize:vertical;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
 .ta:focus-visible{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
 .txt-inp input{font-size:16px}
+.icd-wrap{position:relative}
+.sug-box{position:absolute;left:0;right:0;top:100%;z-index:20;margin-top:4px;max-height:340px;overflow:auto;background:var(--surface);border:1px solid var(--accent);border-radius:10px;box-shadow:0 8px 24px rgba(12,26,51,.18)}
+.sug{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:9px 12px;cursor:pointer;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
+.sug:first-child{border-top:0}
+.sug b{color:var(--accent);font-variant-numeric:tabular-nums}
+.sug small{display:block;font-size:11px;font-weight:700;color:var(--warn-fg)}
+.sug[aria-selected="true"],.sug:hover{background:var(--info-bg)}
+.sug-empty{padding:10px 12px;font-size:13px;color:var(--muted)}
+.inp input:disabled::placeholder{color:var(--muted)}
 
 .gcs-g{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
 .gcs-g legend{padding:0 0 6px;font-weight:700;font-size:14.5px;line-height:1.35}
@@ -599,11 +608,21 @@ button,input{font-family:inherit}
         <div class="card-h"><div><p class="eyebrow">Thông tin chung</p><h2 id="t-a-info">Người bệnh</h2></div></div>
         <div class="fields">
           <div class="f full"><label for="a-name">Họ và tên người bệnh</label><div class="inp txt-inp"><input id="a-name" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Nguyễn Văn A"></div></div>
-          <div class="f"><label for="a-age">Năm sinh / Tuổi</label><div class="inp"><input id="a-age" type="text" inputmode="numeric" autocomplete="off" placeholder="1988 hoặc 38"></div></div>
-          <div class="f"><label for="a-months">Tháng tuổi (trẻ nhỏ, nếu có)</label><div class="inp"><input id="a-months" type="text" inputmode="numeric" autocomplete="off" placeholder="0 – 11"><span class="u">tháng</span></div></div>
+          <div class="f"><label for="a-age">Ngày sinh / Tuổi</label><div class="inp"><input id="a-age" type="text" inputmode="numeric" autocomplete="off" placeholder="01122008, 1988 hoặc 38"></div></div>
+          <div class="f"><label for="a-months">Số tháng tuổi (&lt; 3 tuổi)</label><div class="inp"><input id="a-months" type="text" inputmode="numeric" autocomplete="off" placeholder="Tự tính khi dưới 3 tuổi" disabled><span class="u">tháng</span></div></div>
         </div>
         <div class="vflag" id="a-ageinfo"></div>
-        <p class="lead">Nhập năm sinh (từ 1900) hoặc số tuổi. Tuổi giúp chọn ngưỡng dấu hiệu sinh tồn, thang đau, cân nặng và chiều cao lý tưởng cho đúng người lớn hoặc trẻ em.</p>
+        <div class="grp">Chẩn đoán bệnh (ICD-10)</div>
+        <div class="f full icd-wrap">
+          <label for="a-icd">Mã bệnh ICD-10</label>
+          <div class="inp txt-inp"><input id="a-icd" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="a-icd-sug" placeholder="Gõ mã, tên bệnh hoặc triệu chứng: J18, viêm phổi, sốt..."></div>
+          <div class="sug-box" id="a-icd-sug" role="listbox" aria-label="Gợi ý mã ICD-10" hidden></div>
+        </div>
+        <div class="vflag" id="a-icd-info"></div>
+        <div class="f full">
+          <div class="g-full"><label for="a-dx">Nội dung chẩn đoán</label><button type="button" class="now" id="a-dx-sync" hidden>Cập nhật theo mã</button></div>
+          <textarea id="a-dx" class="ta" rows="3" placeholder="Tự điền theo mã đã chọn, có thể sửa hoặc ghi thêm" aria-label="Nội dung chẩn đoán"></textarea>
+        </div>
       </section>
 
       <section class="acard" id="a-vs" aria-labelledby="t-a-vs">
@@ -681,8 +700,9 @@ button,input{font-family:inherit}
       </section>
 
       <section class="acard" id="a-notes" aria-labelledby="t-a-notes">
-        <div class="card-h"><div><p class="eyebrow">Ghi chú</p><h2 id="t-a-notes">Ghi chú thêm</h2></div></div>
-        <textarea id="a-note" class="ta" rows="4" placeholder="Tiền sử, dị ứng, diễn biến, can thiệp đã thực hiện, dặn dò..." aria-label="Ghi chú thêm"></textarea>
+        <div class="card-h"><div><p class="eyebrow">Ghi chú</p><h2 id="t-a-notes">Hướng điều trị, chăm sóc và ghi chú</h2></div><button type="button" class="now" id="a-care-sync" hidden>Nạp lại gợi ý theo chẩn đoán</button></div>
+        <textarea id="a-note" class="ta" rows="8" placeholder="Tự gợi ý hướng điều trị và chăm sóc theo chẩn đoán. Ghi thêm tiền sử, dị ứng, diễn biến, can thiệp đã thực hiện, dặn dò..." aria-label="Hướng điều trị, chăm sóc và ghi chú"></textarea>
+        <p class="lead">Phần gợi ý chỉ mang tính tham khảo theo nhóm bệnh, cần đối chiếu y lệnh và tình trạng thực tế của người bệnh. Có thể sửa, xóa hoặc bổ sung tùy ý.</p>
       </section>
 
       <section class="acard" id="a-save" aria-labelledby="t-a-save">
@@ -1213,32 +1233,617 @@ button,input{font-family:inherit}
       : 'NRS: hỏi người bệnh mức đau từ 0 (không đau) đến 10 (đau nhất có thể tưởng tượng).';
   }
 
+  /* ---------- Mã ICD-10 thường gặp kèm từ khóa triệu chứng (bổ trợ tìm kiếm) ---------- */
+  // [mã, tên bệnh, từ khóa/triệu chứng liên quan]
+  var ICD = [
+    ['A01.0','Bệnh thương hàn','sot keo dai thuong han typhoid'],
+    ['A03.9','Bệnh lỵ trực khuẩn, không đặc hiệu','ly tieu chay phan nhay mau dau quan'],
+    ['A06.0','Lỵ amip cấp','ly amip tieu chay phan nhay mau'],
+    ['A09','Tiêu chảy và viêm dạ dày ruột nguồn gốc nhiễm khuẩn','tieu chay di ngoai phan long non oi viem da day ruot'],
+    ['A15.0','Lao phổi, xác định bằng xét nghiệm đờm','lao phoi ho keo dai ho ra mau sut can'],
+    ['A16.2','Lao phổi, không xác nhận vi khuẩn học hoặc mô học','lao phoi ho keo dai'],
+    ['A38','Bệnh tinh hồng nhiệt','sot phat ban'],
+    ['A41.9','Nhiễm khuẩn huyết, không đặc hiệu','nhiem trung huyet sepsis sot cao rung lanh soc'],
+    ['A46','Viêm quầng','viem quang do da sung nong'],
+    ['A97.0','Sốt xuất huyết Dengue không có dấu hiệu cảnh báo','sot xuat huyet dengue sot cao dau co dau hoc mat xuat huyet duoi da giam tieu cau'],
+    ['A97.1','Sốt xuất huyết Dengue có dấu hiệu cảnh báo','sot xuat huyet dengue canh bao dau bung non li bi'],
+    ['A97.2','Sốt xuất huyết Dengue nặng','sot xuat huyet dengue nang soc'],
+    ['B01.9','Thủy đậu không biến chứng','thuy dau phat ban mun nuoc'],
+    ['B02.9','Zona không biến chứng','zona giời leo mun nuoc dau rat'],
+    ['B05.9','Sởi không biến chứng','soi phat ban sot ho'],
+    ['B08.4','Bệnh tay chân miệng','tay chan mieng loet mieng phat ban tre em'],
+    ['B15.9','Viêm gan A không hôn mê gan','viem gan a vang da'],
+    ['B16.9','Viêm gan B cấp, không có đồng nhiễm viêm gan D và không hôn mê gan','viem gan b cap vang da'],
+    ['B18.1','Viêm gan virus B mạn, không có đồng nhiễm viêm gan D','viem gan b man'],
+    ['B18.2','Viêm gan virus C mạn','viem gan c man'],
+    ['B20','Bệnh do HIV dẫn đến bệnh nhiễm trùng và ký sinh trùng','hiv aids'],
+    ['B34.9','Nhiễm virus, không đặc hiệu','nhiem virus sot sieu vi'],
+    ['B35.4','Nấm thân','nam da ngua lang ben hac lao'],
+    ['B37.0','Viêm miệng do Candida','nam mieng tua'],
+    ['B54','Sốt rét, không đặc hiệu','sot ret sot rung lanh'],
+    ['B86','Bệnh ghẻ','ghe ngua'],
+    ['C16.9','U ác dạ dày, không đặc hiệu','ung thu da day'],
+    ['C18.9','U ác đại tràng, không đặc hiệu','ung thu dai trang'],
+    ['C22.0','Ung thư biểu mô tế bào gan','ung thu gan'],
+    ['C34.9','U ác phế quản hoặc phổi, không đặc hiệu','ung thu phoi'],
+    ['C50.9','U ác vú, không đặc hiệu','ung thu vu'],
+    ['C53.9','U ác cổ tử cung, không đặc hiệu','ung thu co tu cung'],
+    ['D50.9','Thiếu máu thiếu sắt, không đặc hiệu','thieu mau thieu sat da xanh hoa mat'],
+    ['D64.9','Thiếu máu, không đặc hiệu','thieu mau da xanh niem nhot'],
+    ['D69.6','Giảm tiểu cầu, không đặc hiệu','giam tieu cau xuat huyet'],
+    ['E03.9','Suy giáp, không đặc hiệu','suy giap'],
+    ['E05.9','Nhiễm độc giáp (cường giáp), không đặc hiệu','cuong giap basedow buou co'],
+    ['E10.9','Đái tháo đường type 1 không có biến chứng','dai thao duong tieu duong type 1'],
+    ['E11.9','Đái tháo đường type 2 không có biến chứng','dai thao duong tieu duong type 2 duong huyet cao'],
+    ['E11.6','Đái tháo đường type 2 có biến chứng xác định khác','dai thao duong tieu duong bien chung'],
+    ['E11.3','Đái tháo đường type 2 có biến chứng mắt','dai thao duong bien chung mat vong mac'],
+    ['E11.5','Đái tháo đường type 2 có biến chứng tuần hoàn ngoại vi','dai thao duong ban chan loet chan'],
+    ['E14.9','Đái tháo đường không đặc hiệu, không có biến chứng','dai thao duong tieu duong'],
+    ['E16.2','Hạ đường huyết, không đặc hiệu','ha duong huyet vat va run tay'],
+    ['E46','Suy dinh dưỡng protein-năng lượng, không đặc hiệu','suy dinh duong sut can'],
+    ['E78.5','Tăng lipid máu, không đặc hiệu','roi loan mo mau mo mau cao cholesterol'],
+    ['E86','Giảm thể tích (mất nước)','mat nuoc kho mieng tieu it'],
+    ['E87.6','Hạ kali máu','ha kali yeu co'],
+    ['F10.2','Rối loạn tâm thần và hành vi do rượu: hội chứng nghiện','nghien ruou'],
+    ['F32.9','Giai đoạn trầm cảm, không đặc hiệu','tram cam buon chan'],
+    ['F41.9','Rối loạn lo âu, không đặc hiệu','lo au mat ngu hoi hop'],
+    ['G40.9','Động kinh, không đặc hiệu','dong kinh co giat'],
+    ['G43.9','Migraine (đau nửa đầu), không đặc hiệu','dau nua dau migraine'],
+    ['G45.9','Cơn thiếu máu não thoáng qua, không đặc hiệu','tia thieu mau nao thoang qua yeu nua nguoi'],
+    ['G51.0','Liệt Bell (liệt mặt ngoại biên)','liet mat meo mieng liet day vii'],
+    ['G54.1','Tổn thương đám rối thắt lưng cùng','dau that lung te chan'],
+    ['H00.0','Lẹo và viêm khác của mi mắt','leo mat sung mi'],
+    ['H00.1','Chắp mi','chap mi cuc mi'],
+    ['H01.0','Viêm bờ mi','viem bo mi ngua mi'],
+    ['H02.0','Lông xiêu và quặm mi','quam mi long xieu cop mat'],
+    ['H04.3','Viêm cấp và không đặc hiệu của lệ đạo','viem tui le chay nuoc mat mu'],
+    ['H04.5','Hẹp và suy giảm chức năng lệ đạo','tac le dao chay nuoc mat'],
+    ['H10.0','Viêm kết mạc nhầy mủ','viem ket mac mat do ghen dau mat do'],
+    ['H10.1','Viêm kết mạc dị ứng cấp','viem ket mac di ung ngua mat do mat'],
+    ['H10.9','Viêm kết mạc, không đặc hiệu','viem ket mac mat do dau mat do'],
+    ['H11.0','Mộng thịt','mong thit mong mat'],
+    ['H11.3','Xuất huyết kết mạc','xuat huyet ket mac do mat'],
+    ['H15.0','Viêm củng mạc','viem cung mac dau mat do'],
+    ['H16.0','Loét giác mạc','loet giac mac dau mat do mat chay nuoc mat so anh sang'],
+    ['H16.9','Viêm giác mạc, không đặc hiệu','viem giac mac dau mat so anh sang'],
+    ['H20.0','Viêm mống mắt thể mi cấp và bán cấp','viem mong mat dau mat do mat nhin mo'],
+    ['H25.9','Đục thể thủy tinh tuổi già, không đặc hiệu','duc thuy tinh the cuom kho nhin mo'],
+    ['H26.9','Đục thể thủy tinh, không đặc hiệu','duc thuy tinh the cuom'],
+    ['H33.0','Bong võng mạc có rách võng mạc','bong vong mac chop sang ruoi bay'],
+    ['H34.1','Tắc động mạch trung tâm võng mạc','tac dong mach vong mac mat thi luc dot ngot'],
+    ['H35.0','Bệnh võng mạc nền và biến đổi mạch máu võng mạc','benh vong mac tang huyet ap'],
+    ['H36.0','Bệnh võng mạc do đái tháo đường','vong mac dai thao duong'],
+    ['H40.1','Glôcôm góc mở nguyên phát','glocom thien dau tang nhan ap'],
+    ['H40.2','Glôcôm góc đóng nguyên phát','glocom goc dong cap dau nhuc mat buon non tang nhan ap'],
+    ['H40.9','Glôcôm, không đặc hiệu','glocom thien dau nhan ap'],
+    ['H43.1','Xuất huyết dịch kính','xuat huyet dich kinh nhin mo'],
+    ['H44.0','Viêm mủ nội nhãn','viem noi nhan mu tien phong'],
+    ['H52.1','Cận thị','can thi tat khuc xa'],
+    ['H52.2','Loạn thị','loan thi tat khuc xa'],
+    ['H52.4','Lão thị','lao thi'],
+    ['H54.9','Thị lực giảm mức độ không xác định','giam thi luc nhin mo'],
+    ['H57.1','Đau mắt','dau mat nhuc mat'],
+    ['H60.9','Viêm tai ngoài, không đặc hiệu','viem tai ngoai dau tai'],
+    ['H66.9','Viêm tai giữa, không đặc hiệu','viem tai giua chay mu tai dau tai'],
+    ['H81.1','Chóng mặt kịch phát lành tính','chong mat tien dinh hoa mat'],
+    ['H81.9','Rối loạn chức năng tiền đình, không đặc hiệu','roi loan tien dinh chong mat'],
+    ['I10','Tăng huyết áp vô căn (nguyên phát)','tang huyet ap cao huyet ap dau dau chong mat'],
+    ['I11.9','Bệnh tim do tăng huyết áp, không có suy tim','tim tang huyet ap'],
+    ['I20.0','Đau thắt ngực không ổn định','dau that nguc dau nguc'],
+    ['I20.9','Đau thắt ngực, không đặc hiệu','dau that nguc dau nguc'],
+    ['I21.9','Nhồi máu cơ tim cấp, không đặc hiệu','nhoi mau co tim dau nguc vat va'],
+    ['I25.1','Bệnh tim xơ vữa','benh mach vanh thieu mau co tim'],
+    ['I25.9','Bệnh tim thiếu máu cục bộ mạn, không đặc hiệu','thieu mau co tim man benh mach vanh'],
+    ['I48','Rung nhĩ và cuồng nhĩ','rung nhi loan nhip hoi hop'],
+    ['I49.9','Loạn nhịp tim, không đặc hiệu','loan nhip tim hoi hop'],
+    ['I50.0','Suy tim sung huyết','suy tim kho tho phu chan'],
+    ['I50.9','Suy tim, không đặc hiệu','suy tim kho tho phu'],
+    ['I61.9','Xuất huyết não trong, không đặc hiệu','xuat huyet nao dot quy tai bien mach mau nao liet nua nguoi'],
+    ['I63.9','Nhồi máu não, không đặc hiệu','nhoi mau nao dot quy tai bien mach mau nao liet nua nguoi meo mieng'],
+    ['I64','Đột quỵ, không xác định do xuất huyết hay nhồi máu','dot quy tai bien mach mau nao liet nua nguoi'],
+    ['I69.4','Di chứng đột quỵ, không xác định do xuất huyết hay nhồi máu','di chung tai bien liet nua nguoi'],
+    ['I80.2','Viêm tĩnh mạch và viêm tắc tĩnh mạch sâu chi dưới','huyet khoi tinh mach sau sung chan'],
+    ['I83.9','Giãn tĩnh mạch chi dưới không loét hoặc viêm','gian tinh mach chan'],
+    ['K64.9','Bệnh trĩ, không xác định','tri di ngoai ra mau'],
+    ['I95.9','Hạ huyết áp, không đặc hiệu','ha huyet ap choang'],
+    ['J00','Viêm mũi họng cấp (cảm thường)','cam lanh so mui nghet mui hat hoi'],
+    ['J01.9','Viêm xoang cấp, không đặc hiệu','viem xoang dau dau nghet mui'],
+    ['J02.9','Viêm họng cấp, không đặc hiệu','viem hong dau hong rat hong'],
+    ['J03.9','Viêm amidan cấp, không đặc hiệu','viem amidan dau hong sot'],
+    ['J06.9','Nhiễm khuẩn hô hấp trên cấp, không đặc hiệu','nhiem khuan ho hap tren ho sot so mui'],
+    ['J10.1','Cúm có biểu hiện hô hấp khác, virus cúm theo mùa đã xác định','cum sot ho dau nguoi'],
+    ['J11.1','Cúm có biểu hiện hô hấp khác, virus không xác định','cum sot ho dau nguoi'],
+    ['J12.9','Viêm phổi do virus, không đặc hiệu','viem phoi virus ho sot kho tho'],
+    ['J15.9','Viêm phổi do vi khuẩn, không đặc hiệu','viem phoi vi khuan ho dom sot'],
+    ['J18.0','Viêm phế quản phổi, không đặc hiệu','viem phe quan phoi ho sot kho tho tre em'],
+    ['J18.9','Viêm phổi, không đặc hiệu','viem phoi ho sot kho tho dom'],
+    ['J20.9','Viêm phế quản cấp, không đặc hiệu','viem phe quan ho dom'],
+    ['J21.9','Viêm tiểu phế quản cấp, không đặc hiệu','viem tieu phe quan kho khe tre nho'],
+    ['J30.4','Viêm mũi dị ứng, không đặc hiệu','viem mui di ung hat hoi so mui'],
+    ['J32.9','Viêm xoang mạn, không đặc hiệu','viem xoang man'],
+    ['J44.0','Bệnh phổi tắc nghẽn mạn tính có nhiễm khuẩn hô hấp dưới cấp','copd bptnmt dot cap ho dom kho tho'],
+    ['J44.1','Bệnh phổi tắc nghẽn mạn tính có đợt cấp, không đặc hiệu','copd bptnmt dot cap kho tho'],
+    ['J44.9','Bệnh phổi tắc nghẽn mạn tính, không đặc hiệu','copd bptnmt kho tho man'],
+    ['J45.9','Hen phế quản, không đặc hiệu','hen suyen kho khe kho tho'],
+    ['J46','Cơn hen ác tính','hen nang kho tho du doi'],
+    ['J47','Giãn phế quản','gian phe quan ho dom ho ra mau'],
+    ['J90','Tràn dịch màng phổi, không phân loại nơi khác','tran dich mang phoi kho tho'],
+    ['J93.9','Tràn khí màng phổi, không đặc hiệu','tran khi mang phoi dau nguc kho tho'],
+    ['J96.0','Suy hô hấp cấp','suy ho hap kho tho tim tai spo2 thap'],
+    ['K02.9','Sâu răng, không đặc hiệu','sau rang dau rang'],
+    ['K04.7','Áp xe quanh chóp răng không có lỗ rò','ap xe rang sung ma'],
+    ['K05.1','Viêm lợi mạn','viem loi chay mau chan rang'],
+    ['K12.0','Áp-tơ miệng tái diễn','nhiet mieng loet mieng'],
+    ['K21.9','Bệnh trào ngược dạ dày - thực quản không có viêm thực quản','trao nguoc da day ợ chua o nong'],
+    ['K25.9','Loét dạ dày, không xác định cấp hay mạn, không chảy máu hoặc thủng','loet da day dau thuong vi'],
+    ['K26.9','Loét tá tràng, không xác định cấp hay mạn, không chảy máu hoặc thủng','loet ta trang dau thuong vi'],
+    ['K27.4','Loét dạ dày - tá tràng mạn hoặc không xác định, có chảy máu','xuat huyet tieu hoa loet chay mau non ra mau di cau phan den'],
+    ['K29.7','Viêm dạ dày, không đặc hiệu','viem da day dau bung thuong vi day hoi'],
+    ['K30','Khó tiêu chức năng','kho tieu day bung o hoi'],
+    ['K35.8','Viêm ruột thừa cấp, khác và không đặc hiệu','viem ruot thua dau bung ho chau phai'],
+    ['K40.9','Thoát vị bẹn một bên hoặc không đặc hiệu, không tắc nghẽn hoặc hoại tử','thoat vi ben'],
+    ['K56.6','Tắc ruột khác và không đặc hiệu','tac ruot dau bung non bi trung tien'],
+    ['K57.3','Bệnh túi thừa đại tràng không thủng hoặc áp xe','tui thua dai trang'],
+    ['K58.8','Hội chứng ruột kích thích khác','ruot kich thich dau bung'],
+    ['K59.0','Táo bón','tao bon kho di ngoai'],
+    ['K70.3','Xơ gan do rượu','xo gan ruou bung bang vang da'],
+    ['K74.6','Xơ gan khác và không đặc hiệu','xo gan bung bang co truong'],
+    ['K76.0','Gan nhiễm mỡ, không phân loại nơi khác','gan nhiem mo'],
+    ['K80.2','Sỏi túi mật không có viêm túi mật','soi tui mat soi mat'],
+    ['K81.0','Viêm túi mật cấp','viem tui mat dau ha suon phai sot'],
+    ['K85.9','Viêm tụy cấp, không đặc hiệu','viem tuy cap dau bung thuong vi lan ra lung non'],
+    ['K92.2','Xuất huyết tiêu hóa, không đặc hiệu','xuat huyet tieu hoa non ra mau phan den'],
+    ['L01.0','Chốc lở','choc lo mun nuoc mu da tre em'],
+    ['L02.9','Áp xe da, nhọt và nhọt cụm, không đặc hiệu','ap xe nhot mun nhot'],
+    ['L03.1','Viêm mô tế bào ở phần khác của chi','viem mo te bao sung nong do dau chan tay'],
+    ['L20.9','Viêm da cơ địa, không đặc hiệu','cham viem da co dia ngua'],
+    ['L23.9','Viêm da tiếp xúc dị ứng, nguyên nhân không đặc hiệu','viem da tiep xuc di ung ngua'],
+    ['L50.9','Mày đay, không đặc hiệu','may day ngua noi man di ung'],
+    ['L89.9','Loét tì đè, không đặc hiệu','loet ti de loet ep loet nam lau'],
+    ['M10.9','Bệnh gút, không đặc hiệu','gut gout sung dau khop ngon chan'],
+    ['M17.9','Thoái hóa khớp gối, không đặc hiệu','thoai hoa khop goi dau goi'],
+    ['M19.9','Thoái hóa khớp, không đặc hiệu','thoai hoa khop dau khop'],
+    ['M47.8','Thoái hóa cột sống khác','thoai hoa cot song dau lung dau co'],
+    ['M51.1','Thoát vị đĩa đệm thắt lưng có bệnh lý rễ thần kinh','thoat vi dia dem dau lung lan chan te chan'],
+    ['M54.2','Đau vùng cổ','dau co vai gay'],
+    ['M54.5','Đau thắt lưng','dau lung that lung'],
+    ['M79.1','Đau cơ','dau co nhuc moi'],
+    ['M81.9','Loãng xương, không đặc hiệu','loang xuong'],
+    ['N10','Viêm thận - bể thận cấp','viem than be than sot dau hong lung'],
+    ['N17.9','Suy thận cấp, không đặc hiệu','suy than cap tieu it vo nieu'],
+    ['N18.9','Bệnh thận mạn, không đặc hiệu','suy than man benh than man'],
+    ['N20.0','Sỏi thận','soi than dau hong lung con dau quan than'],
+    ['N20.1','Sỏi niệu quản','soi nieu quan con dau quan than tieu mau'],
+    ['N30.0','Viêm bàng quang cấp','viem bang quang tieu buot tieu rat'],
+    ['N39.0','Nhiễm khuẩn đường tiết niệu, vị trí không đặc hiệu','nhiem trung tieu nhiem khuan tiet nieu tieu buot tieu rat tieu duc'],
+    ['N40','Tăng sản tuyến tiền liệt','phi dai tien liet tuyen tieu kho tieu dem'],
+    ['N76.0','Viêm âm đạo cấp','viem am dao khi hu ngua'],
+    ['N92.0','Kinh nguyệt nhiều và thường xuyên với chu kỳ đều','rong kinh cuong kinh'],
+    ['N94.6','Đau bụng kinh, không đặc hiệu','dau bung kinh'],
+    ['O03.9','Sẩy thai tự nhiên, hoàn toàn hoặc không xác định, không biến chứng','say thai ra huyet am dao'],
+    ['O13','Tăng huyết áp thai kỳ không có protein niệu đáng kể','tang huyet ap thai ky'],
+    ['O14.9','Tiền sản giật, không đặc hiệu','tien san giat phu tang huyet ap thai'],
+    ['O20.0','Dọa sẩy thai','doa say thai ra huyet dau bung thai'],
+    ['O21.0','Nghén nặng (nôn nhiều khi có thai)','om nghen non nghen'],
+    ['O24.4','Đái tháo đường khởi phát trong thai kỳ','dai thao duong thai ky'],
+    ['O47.9','Chuyển dạ giả, không đặc hiệu','chuyen da gia con co'],
+    ['O60.0','Chuyển dạ sớm không có đẻ','doa de non chuyen da som'],
+    ['O72.1','Băng huyết sau sổ thai','bang huyet sau sinh chay mau'],
+    ['O80','Đẻ một thai tự nhiên','de thuong sinh thuong'],
+    ['O82','Đẻ một thai bằng mổ lấy thai','mo lay thai sinh mo'],
+    ['O85','Nhiễm khuẩn hậu sản','nhiem trung hau san sot sau sinh'],
+    ['P07.3','Trẻ đẻ non khác (thai 28 - dưới 37 tuần)','de non so sinh non thang'],
+    ['P22.9','Suy hô hấp sơ sinh, không đặc hiệu','suy ho hap so sinh kho tho'],
+    ['P36.9','Nhiễm khuẩn huyết sơ sinh do vi khuẩn, không đặc hiệu','nhiem khuan so sinh'],
+    ['P59.9','Vàng da sơ sinh, không đặc hiệu','vang da so sinh'],
+    ['R05','Ho','ho'],
+    ['R06.0','Khó thở','kho tho'],
+    ['R07.4','Đau ngực, không đặc hiệu','dau nguc'],
+    ['R10.4','Đau bụng khác và không đặc hiệu','dau bung'],
+    ['R11','Buồn nôn và nôn','buon non non oi'],
+    ['R31','Đái máu (tiểu máu), không đặc hiệu','tieu mau dai mau'],
+    ['R42','Chóng mặt và choáng váng','chong mat choang vang hoa mat'],
+    ['R50.9','Sốt, không đặc hiệu','sot'],
+    ['R51','Đau đầu','dau dau nhuc dau'],
+    ['R53','Mệt mỏi và khó chịu','met moi suy nhuoc'],
+    ['R55','Ngất và trụy','ngat xiu'],
+    ['R56.0','Co giật do sốt','co giat do sot sot cao co giat tre em'],
+    ['R56.8','Co giật khác và không đặc hiệu','co giat'],
+    ['R57.9','Sốc, không đặc hiệu','soc'],
+    ['S00.9','Tổn thương nông của đầu, phần không đặc hiệu','chan thuong dau xay xat'],
+    ['S01.9','Vết thương hở ở đầu, phần không đặc hiệu','vet thuong dau rach da dau'],
+    ['S05.0','Tổn thương kết mạc và trầy xước giác mạc không có dị vật','tray xuoc giac mac chan thuong mat'],
+    ['S05.1','Đụng dập nhãn cầu và mô hốc mắt','chan thuong mat dung dap nhan cau bam tim mi'],
+    ['S05.6','Vết thương xuyên nhãn cầu không có dị vật','vet thuong xuyen nhan cau chan thuong mat'],
+    ['S06.0','Chấn động não','chan dong nao chan thuong so nao'],
+    ['S06.9','Tổn thương nội sọ, không đặc hiệu','chan thuong so nao'],
+    ['S22.3','Gãy xương sườn','gay xuong suon chan thuong nguc'],
+    ['S42.0','Gãy xương đòn','gay xuong don'],
+    ['S52.5','Gãy đầu dưới xương quay','gay xuong quay gay tay'],
+    ['S61.9','Vết thương hở ở cổ tay và bàn tay, phần không đặc hiệu','vet thuong ban tay dut tay'],
+    ['S72.0','Gãy cổ xương đùi','gay co xuong dui nga nguoi gia'],
+    ['S82.2','Gãy thân xương chày','gay xuong chay gay chan'],
+    ['S93.4','Bong gân và căng dây chằng cổ chân','bong gan co chan trat khop'],
+    ['T07','Đa chấn thương, không đặc hiệu','da chan thuong tai nan giao thong'],
+    ['T14.1','Vết thương hở, vùng cơ thể không đặc hiệu','vet thuong ho rach da'],
+    ['T15.0','Dị vật trong giác mạc','di vat giac mac bui vao mat cop mat'],
+    ['T15.1','Dị vật trong túi kết mạc','di vat ket mac bui vao mat'],
+    ['T26.4','Bỏng mắt và phần phụ, độ không đặc hiệu','bong mat'],
+    ['T26.9','Bỏng do ăn mòn hóa chất mắt và phần phụ, không đặc hiệu','bong hoa chat mat voi vao mat'],
+    ['T30.0','Bỏng, vùng cơ thể không đặc hiệu, độ không đặc hiệu','bong nuoc soi bong lua'],
+    ['T42.4','Ngộ độc benzodiazepin','ngo doc thuoc ngu'],
+    ['T60.0','Ngộ độc thuốc trừ sâu phospho hữu cơ và carbamat','ngo doc thuoc tru sau phospho'],
+    ['T62.9','Ngộ độc chất độc trong thực phẩm, không đặc hiệu','ngo doc thuc an'],
+    ['T63.0','Nhiễm độc nọc rắn','ran can'],
+    ['T63.4','Nhiễm độc nọc côn trùng','ong dot con trung can'],
+    ['T78.2','Sốc phản vệ, không đặc hiệu','soc phan ve di ung nang'],
+    ['T78.4','Dị ứng, không đặc hiệu','di ung'],
+    ['W54','Bị chó cắn hoặc tấn công','cho can dai'],
+    ['Z00.0','Khám sức khỏe tổng quát','kham suc khoe'],
+    ['Z34.9','Giám sát thai bình thường, không đặc hiệu','kham thai'],
+    ['Z51.1','Đợt điều trị hóa chất cho khối u','hoa tri ung thu']
+  ];
+  function nrm(s){
+    return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/[^a-z0-9.\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  var ICD_IX = ICD.map(function(r){ return {code: r[0], name: r[1], ck: r[0].replace('.', '').toLowerCase(), hay: ' ' + nrm(r[1]) + ' ' + r[2] + ' '}; });
+  var ICD_MAP = {}; ICD.forEach(function(r){ ICD_MAP[r[0].replace('.', '').toUpperCase()] = r; });
+  // danh mục đầy đủ (15.844 mã, Thông tư 06/2026/TT-BYT) nhúng trong trang
+  var FULL = null, FULL_MAP = null, FULL_N = null;
+  function full(){
+    if (FULL) return FULL;
+    try { FULL = JSON.parse(document.getElementById('icd-data').textContent); } catch (e) { FULL = []; }
+    FULL_MAP = {}; FULL_N = new Array(FULL.length);
+    for (var i = 0; i < FULL.length; i++){ FULL_MAP[FULL[i][0].replace('.', '')] = FULL[i]; FULL_N[i] = ' ' + nrm(FULL[i][1] + ' ' + FULL[i][2]) + ' '; }
+    return FULL;
+  }
+  function normCode(t){
+    var c = String(t).trim().toUpperCase().replace(/\s+/g, '').replace(',', '.');
+    if (/^[A-Z]\d{2}\.?\d{0,2}$/.test(c)){ c = c.replace('.', ''); return c.length > 3 ? c.slice(0, 3) + '.' + c.slice(3) : c; }
+    return '';
+  }
+  function icdLookup(code){
+    full(); var k = code.replace('.', ''), f = FULL_MAP[k];
+    if (f) return f[1];
+    var r = ICD_MAP[k]; return r ? r[1] : '';
+  }
+  function icdFlag(code){ full(); var f = FULL_MAP[code.replace('.', '')]; return f ? f[4] || 0 : 0; }
+  function icdSearch(q){
+    var n = nrm(q); if (!n) return [];
+    full();
+    var nc = n.replace(/[.\s]/g, '').toUpperCase(), words = n.split(' '), out = [], seen = {};
+    function add(code, name, s){ if (seen[code]) return; seen[code] = 1; out.push({s: s, r: {code: code, name: name, flag: icdFlag(code)}}); }
+    if (/^[A-Z]\d/.test(nc)){
+      for (var i = 0; i < FULL.length && out.length < 60; i++){
+        var k = FULL[i][0].replace('.', '');
+        if (k.indexOf(nc) === 0) add(FULL[i][0], FULL[i][1], 100 - k.length);
+      }
+      if (!out.length) ICD_IX.forEach(function(r){ if (r.ck.toUpperCase().indexOf(nc) === 0) add(r.code, r.name, 90); });
+    } else {
+      // 1) danh mục thường gặp, có từ khóa triệu chứng
+      ICD_IX.forEach(function(r){
+        if (!words.every(function(w){ return r.hay.indexOf(w) >= 0; })) return;
+        var s = 60;
+        if (r.hay.indexOf(' ' + n + ' ') >= 0) s += 20;
+        if (nrm(r.name).indexOf(n) >= 0) s += 15 - Math.min(10, r.name.length / 6);
+        add(r.code, icdLookup(r.code) || r.name, s);
+      });
+      // 2) toàn bộ danh mục theo tên tiếng Việt / tiếng Anh
+      for (var j = 0; j < FULL.length; j++){
+        var h = FULL_N[j], ok = true;
+        for (var t = 0; t < words.length; t++){ if (h.indexOf(words[t]) < 0){ ok = false; break; } }
+        if (ok) add(FULL[j][0], FULL[j][1], 30 + (h.indexOf(' ' + n + ' ') >= 0 ? 10 : 0) - Math.min(15, FULL[j][1].length / 8) - (FULL[j][4] & 1 ? 8 : 0));
+      }
+    }
+    out.sort(function(a, b){ return b.s - a.s || (a.r.code < b.r.code ? -1 : 1); });
+    return out.slice(0, 20).map(function(o){ return o.r; });
+  }
+  function parseCodes(v){
+    var seen = {}, list = [];
+    String(v).split(';').forEach(function(t){
+      var raw = t.trim(); if (!raw) return;
+      var c = normCode(raw); if (!c || seen[c]) return; seen[c] = 1;
+      list.push({code: c, name: icdLookup(c)});
+    });
+    return list;
+  }
+  function dxText(list){
+    return list.map(function(d){ return d.code + ' - ' + (d.name || '(ghi tên chẩn đoán)'); }).join('; ');
+  }
+
+  /* ---------- Hướng điều trị và chăm sóc theo nhóm chẩn đoán ---------- */
+  var CARE = {
+    resp: {t: 'Nhiễm khuẩn hô hấp / viêm phổi', test: /^J(0[0-6]|09|1[0-8]|2[0-2])|^A15|^A16|^J47|^J9[0-6]|^R05|^R06/, l: [
+      'Điều trị: kháng sinh, hạ sốt, long đờm, thở oxy khi SpO2 < 94% theo y lệnh.',
+      'Theo dõi mạch, nhiệt độ, nhịp thở, SpO2 mỗi 4–6 giờ (bệnh nặng mỗi 1–3 giờ); phát hiện sớm khó thở, tím tái, rút lõm lồng ngực.',
+      'Cho nằm đầu cao 30–45°, thay đổi tư thế, vỗ rung lồng ngực, hướng dẫn ho có hiệu quả; hút đờm khi cần.',
+      'Uống đủ nước, ăn lỏng dễ tiêu, chia nhiều bữa; chườm ấm, lau mát khi sốt.',
+      'Vệ sinh mũi họng, răng miệng; đeo khẩu trang, hạn chế lây nhiễm.'
+    ]},
+    copd: {t: 'Hen phế quản / bệnh phổi tắc nghẽn mạn tính', test: /^J4[4-6]/, l: [
+      'Điều trị: thuốc giãn phế quản (khí dung), corticoid, kháng sinh khi có nhiễm khuẩn, oxy liều thấp (mục tiêu SpO2 88–92% với BPTNMT) theo y lệnh.',
+      'Theo dõi nhịp thở, SpO2, mạch, mức độ khó thở, khả năng nói; báo bác sĩ khi co kéo cơ hô hấp, tím, li bì.',
+      'Tư thế Fowler hoặc ngồi cúi ra trước; hướng dẫn thở chúm môi, thở hoành.',
+      'Hướng dẫn và kiểm tra kỹ thuật dùng bình xịt, buồng đệm; tránh khói thuốc, bụi, lạnh.'
+    ]},
+    htn: {t: 'Tăng huyết áp', test: /^I1[0-5]|^O1[0-6]/, l: [
+      'Điều trị: thuốc hạ áp theo y lệnh, không tự ý ngưng thuốc.',
+      'Đo huyết áp 2 lần/ngày hoặc theo y lệnh, cùng tư thế, cùng tay; báo bác sĩ khi HA ≥ 180/110 mmHg hoặc có đau đầu dữ dội, nhìn mờ, yếu liệt, đau ngực.',
+      'Chế độ ăn giảm muối (< 5 g/ngày), giảm mỡ động vật, tăng rau quả; hạn chế rượu bia, bỏ thuốc lá.',
+      'Nghỉ ngơi, tránh căng thẳng; thay đổi tư thế từ từ để tránh hạ áp tư thế.'
+    ]},
+    ihd: {t: 'Bệnh tim thiếu máu cục bộ / đau ngực', test: /^I2[0-5]|^R07/, l: [
+      'Điều trị: thuốc chống ngưng tập tiểu cầu, nitrat, chẹn beta, statin theo y lệnh; làm điện tâm đồ, men tim khi có đau ngực.',
+      'Theo dõi tính chất, thời gian cơn đau ngực, mạch, HA, SpO2; nghi nhồi máu cơ tim báo bác sĩ ngay.',
+      'Nằm nghỉ tại giường trong cơn đau, thở oxy khi SpO2 < 90%; hạn chế gắng sức.',
+      'Ăn nhẹ, ít mỡ, ít muối; giữ đại tiện dễ dàng, tránh rặn.'
+    ]},
+    hf: {t: 'Suy tim / loạn nhịp', test: /^I50|^I4[89]|^I11/, l: [
+      'Điều trị: lợi tiểu, thuốc tim mạch theo y lệnh; thở oxy khi khó thở.',
+      'Tư thế Fowler, nghỉ ngơi; theo dõi mạch, HA, nhịp thở, SpO2, phù.',
+      'Theo dõi lượng dịch vào – ra và cân nặng hằng ngày; hạn chế muối, hạn chế nước theo y lệnh.',
+      'Theo dõi dấu hiệu hạ kali khi dùng lợi tiểu; báo bác sĩ khi khó thở tăng, tiểu ít.'
+    ]},
+    stroke: {t: 'Đột quỵ / tai biến mạch máu não', test: /^I6[0-9]|^G45/, l: [
+      'Điều trị theo y lệnh; kiểm soát huyết áp, đường huyết, thân nhiệt.',
+      'Theo dõi tri giác (Glasgow), đồng tử, sức cơ, mạch, HA, nhịp thở; báo ngay khi tri giác giảm hoặc liệt tăng.',
+      'Nằm đầu cao 30°, giữ thông đường thở; đánh giá nuốt trước khi cho ăn uống, cho ăn qua sonde nếu rối loạn nuốt.',
+      'Xoay trở mỗi 2 giờ, chăm sóc da, phòng loét tì đè, viêm phổi, huyết khối; tập vận động thụ động sớm.',
+      'Chăm sóc tiểu tiện, đại tiện; hỗ trợ tâm lý người bệnh và gia đình.'
+    ]},
+    dm: {t: 'Đái tháo đường', test: /^E1[0-4]|^O24|^E16/, l: [
+      'Điều trị: thuốc hạ đường huyết hoặc insulin theo y lệnh, đúng giờ, đúng liều.',
+      'Theo dõi đường huyết mao mạch theo y lệnh; nhận biết hạ đường huyết (vã mồ hôi, run, đói, lơ mơ) và xử trí ngay theo phác đồ.',
+      'Chế độ ăn đái tháo đường: hạn chế đường hấp thu nhanh, chia nhiều bữa, đúng giờ.',
+      'Chăm sóc bàn chân: rửa và lau khô, kiểm tra vết thương hằng ngày; vận động phù hợp.'
+    ]},
+    gi: {t: 'Tiêu chảy / viêm dạ dày ruột / ngộ độc thức ăn', test: /^A0[0-9]|^K5[2-9]|^E86|^R11|^T62/, l: [
+      'Điều trị: bù nước điện giải bằng ORS hoặc truyền dịch theo y lệnh.',
+      'Đánh giá mức độ mất nước (khát, mắt trũng, nếp véo da, tiểu ít); theo dõi số lần, tính chất phân, nôn, lượng dịch vào – ra.',
+      'Tiếp tục cho ăn thức ăn mềm dễ tiêu; trẻ bú mẹ tiếp tục bú.',
+      'Vệ sinh tay, vệ sinh vùng hậu môn; xử lý chất thải, phòng lây nhiễm.'
+    ]},
+    ulcer: {t: 'Loét dạ dày tá tràng / xuất huyết tiêu hóa', test: /^K2[1-9]|^K30|^K92/, l: [
+      'Điều trị: thuốc ức chế bơm proton, bảo vệ niêm mạc theo y lệnh; truyền máu khi có chỉ định.',
+      'Theo dõi nôn ra máu, đi cầu phân đen, mạch, HA, da niêm; báo bác sĩ khi mạch nhanh, HA tụt.',
+      'Nhịn ăn hoặc ăn lỏng, nguội khi đang chảy máu theo y lệnh; sau đó ăn mềm, chia nhiều bữa.',
+      'Tránh rượu bia, cà phê, đồ cay chua, thuốc giảm đau chống viêm không steroid.'
+    ]},
+    liver: {t: 'Bệnh gan / viêm gan', test: /^K7[0-6]|^B1[5-9]/, l: [
+      'Điều trị theo y lệnh; tránh dùng thuốc độc với gan.',
+      'Theo dõi vàng da, cổ trướng, vòng bụng, cân nặng, tri giác (dấu hiệu tiền hôn mê gan), xuất huyết.',
+      'Chế độ ăn giàu năng lượng, hạn chế muối khi có cổ trướng; kiêng rượu tuyệt đối.',
+      'Phòng lây nhiễm với viêm gan virus: dụng cụ cá nhân riêng, xử lý vật sắc nhọn an toàn.'
+    ]},
+    dengue: {t: 'Sốt xuất huyết Dengue', test: /^A97/, l: [
+      'Điều trị: hạ sốt bằng paracetamol (không dùng aspirin, ibuprofen), bù dịch theo y lệnh.',
+      'Theo dõi sát giai đoạn nguy hiểm (ngày 3–7): mạch, HA, nước tiểu, dấu hiệu cảnh báo (đau bụng, nôn nhiều, chảy máu niêm mạc, li bì, gan to); báo bác sĩ ngay.',
+      'Theo dõi hematocrit, tiểu cầu theo y lệnh; lượng dịch vào – ra.',
+      'Uống nhiều nước (ORS, nước trái cây); nằm màn, diệt muỗi, lăng quăng.'
+    ]},
+    fever: {t: 'Sốt / nhiễm trùng', test: /^A01|^A4[0-9]|^B3[0-4]|^B5[0-4]|^R50|^R56/, l: [
+      'Điều trị: hạ sốt, kháng sinh (nếu có) theo y lệnh; lấy bệnh phẩm cấy trước khi dùng kháng sinh khi có chỉ định.',
+      'Đo nhiệt độ mỗi 4 giờ hoặc theo y lệnh; theo dõi mạch, HA, tri giác, dấu hiệu sốc.',
+      'Lau mát, mặc thoáng, uống nhiều nước; trẻ có tiền sử co giật do sốt cần hạ sốt sớm.',
+      'Theo dõi và báo bác sĩ khi sốt cao không đáp ứng, rét run, HA tụt, li bì.'
+    ]},
+    uti: {t: 'Bệnh thận / tiết niệu', test: /^N1[0-9]|^N2[0-3]|^N3[0-9]|^N40|^R31/, l: [
+      'Điều trị: kháng sinh, giảm đau, chống co thắt theo y lệnh; lấy nước tiểu xét nghiệm khi có chỉ định.',
+      'Theo dõi số lượng, màu sắc nước tiểu, tiểu buốt, tiểu rắt, sốt, đau hông lưng; ghi lượng dịch vào – ra.',
+      'Uống đủ nước (trừ khi có chỉ định hạn chế dịch với suy thận); vệ sinh bộ phận sinh dục đúng cách.',
+      'Suy thận: hạn chế muối, đạm, kali theo y lệnh; theo dõi phù, cân nặng.'
+    ]},
+    surg: {t: 'Bệnh lý ngoại khoa bụng', test: /^K3[5-8]|^K4[0-6]|^K56|^K8[0-6]|^R10/, l: [
+      'Điều trị: nhịn ăn, truyền dịch, giảm đau, kháng sinh theo y lệnh; chuẩn bị người bệnh trước mổ khi có chỉ định.',
+      'Theo dõi tính chất đau bụng, nôn, bí trung đại tiện, sốt, mạch, HA; không tự ý dùng thuốc giảm đau làm che lấp triệu chứng.',
+      'Sau mổ: theo dõi vết mổ, ống dẫn lưu, nhu động ruột; vận động sớm, ăn lại theo y lệnh.'
+    ]},
+    trauma: {t: 'Chấn thương / vết thương / gãy xương', test: /^S[0-9]|^T0[0-9]|^T1[0-4]|^W/, l: [
+      'Điều trị: cầm máu, sơ cứu, bất động chi gãy, giảm đau, tiêm phòng uốn ván, kháng sinh theo y lệnh.',
+      'Theo dõi mạch, HA, tri giác (chấn thương đầu theo dõi Glasgow, đồng tử), tình trạng chảy máu.',
+      'Theo dõi tuần hoàn chi sau bó bột, nẹp: màu sắc, nhiệt độ, cảm giác, vận động đầu chi; báo ngay khi chi tím, lạnh, tê, đau tăng.',
+      'Thay băng vô khuẩn, theo dõi dấu hiệu nhiễm trùng vết thương; hướng dẫn vận động phục hồi.'
+    ]},
+    burn: {t: 'Bỏng', test: /^T2[0-9]|^T3[0-2]/, l: [
+      'Sơ cứu: làm mát vết bỏng bằng nước sạch 15–20 phút (bỏng hóa chất ở mắt rửa liên tục bằng nước muối sinh lý hoặc nước sạch); bù dịch, giảm đau, kháng sinh theo y lệnh.',
+      'Đánh giá diện tích, độ sâu bỏng; theo dõi mạch, HA, nước tiểu, dịch vào – ra.',
+      'Thay băng vô khuẩn, phòng nhiễm khuẩn; dinh dưỡng giàu năng lượng, đạm.'
+    ]},
+    poison: {t: 'Ngộ độc / phản vệ / côn trùng – động vật cắn', test: /^T3[6-9]|^T[4-6][0-9]|^T78/, l: [
+      'Xử trí cấp cứu theo phác đồ (phản vệ: adrenalin theo phác đồ Bộ Y tế); loại bỏ chất độc, thuốc giải độc theo y lệnh.',
+      'Theo dõi sát tri giác, đường thở, nhịp thở, SpO2, mạch, HA; chuẩn bị sẵn phương tiện cấp cứu.',
+      'Ghi nhận tác nhân, thời gian tiếp xúc; ghi rõ dị nguyên vào hồ sơ và dặn người bệnh tránh tái tiếp xúc.'
+    ]},
+    eye: {t: 'Bệnh mắt', test: /^H[0-5][0-9]|^S05|^T15|^T26|^E11\.3|^H36/, l: [
+      'Điều trị: tra, nhỏ thuốc mắt, tra mỡ theo y lệnh; đúng thuốc, đúng mắt, cách nhau 5–10 phút giữa các loại thuốc.',
+      'Theo dõi thị lực, tình trạng đau nhức mắt, đỏ mắt, tiết tố, nhãn áp (glôcôm); báo bác sĩ khi đau nhức tăng, nhìn mờ đột ngột, buồn nôn.',
+      'Vệ sinh mắt bằng nước muối sinh lý, rửa tay trước và sau khi chăm sóc; không dụi mắt; dùng khăn riêng, phòng lây nhiễm với viêm kết mạc.',
+      'Sau phẫu thuật mắt: băng che mắt, tránh cúi đầu, rặn, mang vác nặng; nằm nghiêng về bên không mổ; tái khám đúng hẹn.',
+      'Chấn thương, dị vật mắt: không tự lấy dị vật cắm sâu, không ấn vào nhãn cầu; che mắt và chuyển khám chuyên khoa.'
+    ]},
+    preg: {t: 'Thai sản', test: /^O|^Z34/, l: [
+      'Điều trị và theo dõi theo y lệnh sản khoa.',
+      'Theo dõi mạch, HA, ra huyết âm đạo, cơn co tử cung, tim thai, cử động thai; báo ngay khi ra huyết nhiều, đau bụng, HA cao, nhức đầu, nhìn mờ.',
+      'Sau sinh: theo dõi co hồi tử cung, sản dịch, vết khâu tầng sinh môn hoặc vết mổ; hướng dẫn cho con bú sớm.',
+      'Dinh dưỡng đầy đủ, nghỉ ngơi; tư vấn dấu hiệu nguy hiểm cần đến viện.'
+    ]},
+    neo: {t: 'Sơ sinh', test: /^P/, l: [
+      'Giữ ấm, theo dõi nhiệt độ, nhịp thở, màu da, SpO2; chăm sóc rốn vô khuẩn.',
+      'Theo dõi bú, cân nặng, vàng da (vùng lan, thời điểm xuất hiện), tiểu tiện, phân su.',
+      'Phòng nhiễm khuẩn: rửa tay, hạn chế tiếp xúc; hướng dẫn mẹ cho bú và nhận biết dấu hiệu nguy hiểm.'
+    ]},
+    skin: {t: 'Bệnh da / nhiễm trùng da', test: /^L[0-9]|^B0[0-9]|^B3[5-7]|^B86|^A46/, l: [
+      'Điều trị: thuốc bôi, kháng sinh, kháng histamin theo y lệnh.',
+      'Theo dõi diễn biến tổn thương da, sốt, lan rộng; giữ vùng da sạch, khô; cắt ngắn móng tay, tránh gãi.',
+      'Loét tì đè: xoay trở mỗi 2 giờ, đệm chống loét, thay băng, dinh dưỡng đầy đủ.',
+      'Bệnh lây (thủy đậu, sởi, tay chân miệng, ghẻ): cách ly phù hợp, đồ dùng riêng.'
+    ]},
+    msk: {t: 'Bệnh cơ xương khớp', test: /^M[0-9]/, l: [
+      'Điều trị: giảm đau, chống viêm, vật lý trị liệu theo y lệnh.',
+      'Đánh giá mức độ đau, vận động; hướng dẫn tư thế đúng, tránh mang vác nặng.',
+      'Gút: hạn chế thức ăn giàu purin (nội tạng, hải sản, thịt đỏ), rượu bia; uống nhiều nước.'
+    ]},
+    blood: {t: 'Thiếu máu / rối loạn huyết học', test: /^D[5-8][0-9]/, l: [
+      'Điều trị: bổ sung sắt, truyền máu theo y lệnh; theo dõi phản ứng truyền máu.',
+      'Theo dõi da niêm, mạch, HA, dấu hiệu chảy máu; phòng té ngã khi hoa mắt chóng mặt.',
+      'Chế độ ăn giàu sắt, đạm, vitamin.'
+    ]},
+    neuro: {t: 'Thần kinh / chóng mặt / đau đầu', test: /^G4[0-4]|^G5[0-9]|^H81|^R42|^R51|^R55/, l: [
+      'Điều trị theo y lệnh; tìm và xử trí nguyên nhân.',
+      'Theo dõi tri giác, mạch, HA; động kinh: bảo vệ người bệnh trong cơn, nằm nghiêng an toàn, không nhét vật vào miệng, ghi nhận thời gian cơn.',
+      'Phòng té ngã: hỗ trợ khi đi lại, thay đổi tư thế từ từ, nằm nghỉ nơi yên tĩnh.'
+    ]},
+    onco: {t: 'Ung bướu', test: /^C[0-9]|^Z51/, l: [
+      'Điều trị theo phác đồ chuyên khoa; theo dõi tác dụng phụ của hóa trị, xạ trị.',
+      'Kiểm soát đau theo thang đánh giá, dinh dưỡng nâng thể trạng; phòng nhiễm khuẩn khi giảm bạch cầu.',
+      'Hỗ trợ tâm lý người bệnh và gia đình; chăm sóc giảm nhẹ khi cần.'
+    ]}
+  };
+  var CARE_GENERAL = [
+    'Thực hiện y lệnh thuốc và cận lâm sàng đầy đủ, đúng giờ.',
+    'Theo dõi dấu hiệu sinh tồn theo y lệnh và cấp chăm sóc; phát hiện bất thường báo bác sĩ.',
+    'Đảm bảo dinh dưỡng, vệ sinh cá nhân, nghỉ ngơi; giáo dục sức khỏe cho người bệnh và gia đình.'
+  ];
+  var CARE_HEAD = 'HƯỚNG ĐIỀU TRỊ VÀ CHĂM SÓC (gợi ý theo chẩn đoán, đối chiếu y lệnh):';
+  function careText(list){
+    if (!list.length) return '';
+    var used = {}, out = [CARE_HEAD];
+    list.forEach(function(d){
+      Object.keys(CARE).forEach(function(k){
+        if (used[k]) return;
+        if (CARE[k].test.test(d.code)){ used[k] = 1; out.push('• ' + CARE[k].t + ' (' + d.code + '):'); CARE[k].l.forEach(function(x){ out.push('- ' + x); }); }
+      });
+    });
+    out.push('• Chăm sóc chung:');
+    CARE_GENERAL.forEach(function(x){ out.push('- ' + x); });
+    return out.join('\n');
+  }
+
+  /* ---------- Ô chẩn đoán: gợi ý, tự điền ---------- */
+  var DX = {lastDx: '', lastCare: '', hi: -1, items: []};
+  function curToken(inp){
+    var v = inp.value, pos = inp.selectionStart == null ? v.length : inp.selectionStart;
+    var st = v.lastIndexOf(';', pos - 1) + 1, en = v.indexOf(';', pos); if (en < 0) en = v.length;
+    return {st: st, en: en, text: v.slice(st, en).trim()};
+  }
+  function showSug(){
+    var inp = $('a-icd'), box = $('a-icd-sug'), tk = curToken(inp);
+    DX.items = tk.text.length >= 1 ? icdSearch(tk.text) : [];
+    DX.hi = DX.items.length ? 0 : -1;
+    box.innerHTML = '';
+    if (!DX.items.length){
+      box.hidden = true; inp.setAttribute('aria-expanded', 'false');
+      if (tk.text.length >= 2 && !normCode(tk.text)){ box.hidden = false; var e = document.createElement('div'); e.className = 'sug-empty'; e.textContent = 'Không tìm thấy. Thử gõ ít từ hơn, hoặc nhập trực tiếp mã ICD-10 rồi ghi tên chẩn đoán ở ô bên dưới.'; box.appendChild(e); }
+      return;
+    }
+    DX.items.forEach(function(r, i){
+      var o = document.createElement('div'); o.className = 'sug'; o.id = 'sug-' + i; o.setAttribute('role', 'option'); o.setAttribute('data-i', String(i));
+      o.setAttribute('aria-selected', i === DX.hi ? 'true' : 'false');
+      var c = document.createElement('b'); c.textContent = r.code; var n = document.createElement('span'); n.textContent = r.name;
+      if (r.flag & 4){ var m1 = document.createElement('small'); m1.textContent = 'Có mã chi tiết hơn'; n.appendChild(m1); }
+      if (r.flag & 1){ var m2 = document.createElement('small'); m2.textContent = 'Không dùng làm bệnh chính'; n.appendChild(m2); }
+      o.appendChild(c); o.appendChild(n); box.appendChild(o);
+    });
+    box.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  }
+  function hideSug(){ $('a-icd-sug').hidden = true; $('a-icd').setAttribute('aria-expanded', 'false'); DX.items = []; DX.hi = -1; }
+  function pickSug(i){
+    var r = DX.items[i]; if (!r) return;
+    var inp = $('a-icd'), tk = curToken(inp), v = inp.value;
+    var before = v.slice(0, tk.st).replace(/\s*$/, ''), after = v.slice(tk.en).replace(/^;?\s*/, '');
+    var nv = (before ? before + ' ' : '') + r.code + '; ' + after;
+    inp.value = nv.replace(/;\s*;/g, ';');
+    var p = (before ? before.length + 1 : 0) + r.code.length + 2; try { inp.setSelectionRange(p, p); } catch (e) {}
+    hideSug(); syncDx(); inp.focus();
+  }
+  function syncDx(){
+    var list = parseCodes($('a-icd').value);
+    var nd = dxText(list), nc = careText(list);
+    var dxEl = $('a-dx'), noteEl = $('a-note');
+    var cur = dxEl.value, md = null;
+    if (!cur.trim()) md = nd;
+    else if (DX.lastDx && cur.indexOf(DX.lastDx) === 0) md = nd + cur.slice(DX.lastDx.length);
+    else if (!DX.lastDx) md = nd ? nd + '; ' + cur : cur;
+    if (md !== null){ if (!nd) md = md.replace(/^[;\s]+/, ''); dxEl.value = md; DX.lastDx = nd; }
+    var nt = noteEl.value, mc = null;
+    if (!nt.trim()) mc = nc;
+    else if (DX.lastCare && nt.indexOf(DX.lastCare) === 0) mc = nc + nt.slice(DX.lastCare.length);
+    else if (!DX.lastCare) mc = nc ? nc + '\n\n' + nt : nt;
+    if (mc !== null){ if (!nc) mc = mc.replace(/^\s+/, ''); noteEl.value = mc; DX.lastCare = nc; }
+    $('a-dx-sync').hidden = md !== null || !list.length;
+    $('a-care-sync').hidden = mc !== null || !list.length;
+    var unk = list.filter(function(d){ return !d.name; }).map(function(d){ return d.code; });
+    setFlag('a-icd-info', unk.length ? 'warn' : 'info', list.length ? (list.length + ' mã chẩn đoán' + (unk.length ? ' · không có trong danh mục ICD-10: ' + unk.join(', ') + ', hãy kiểm tra lại mã' : '')) : '');
+  }
+  function forceDx(){
+    var nd = dxText(parseCodes($('a-icd').value));
+    $('a-dx').value = nd; DX.lastDx = nd; syncDx(); render();
+  }
+  function forceCare(){
+    var nc = careText(parseCodes($('a-icd').value)), el = $('a-note'), cur = el.value;
+    if (cur.indexOf(CARE_HEAD) === 0){ var k = cur.indexOf('\n\n'); cur = k >= 0 ? cur.slice(k + 2) : ''; }
+    cur = cur.replace(/^\s+/, '');
+    el.value = nc + (cur ? '\n\n' + cur : ''); DX.lastCare = nc; syncDx(); render();
+  }
+  function resetDx(){ DX.lastDx = ''; DX.lastCare = ''; $('a-icd').value = ''; $('a-dx').value = ''; hideSug(); syncDx(); }
+
   /* ---------- Tuổi ---------- */
+  function parseDob(raw){
+    var m = String(raw).trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+    if (!m) return null;
+    var d = +m[1], mo = +m[2], y = +m[3], dt = new Date(y, mo - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return {bad: true};
+    var now = new Date(); if (dt > now) return {bad: true};
+    var tm = (now.getFullYear() - y) * 12 + (now.getMonth() - (mo - 1)); if (now.getDate() < d) tm--;
+    return {d: d, m: mo, y: y, months: Math.max(0, tm), text: (d < 10 ? '0' : '') + d + '/' + (mo < 10 ? '0' : '') + mo + '/' + y};
+  }
+  function ageBase(){
+    var cy = new Date().getFullYear(), raw = $('a-age').value.trim(), o = {raw: raw, years: NaN, months: NaN, exact: false, birth: null, dob: null, err: ''};
+    if (raw === '') return o;
+    var dob = parseDob(raw);
+    if (dob){
+      if (dob.bad){ o.err = 'Ngày sinh không hợp lệ (ngày/tháng/năm, không sau hôm nay).'; return o; }
+      o.dob = dob; o.months = dob.months; o.years = Math.floor(dob.months / 12); o.exact = true; return o;
+    }
+    var a = num('a-age');
+    if (!isFinite(a)) o.err = 'Nhập ngày sinh 8 số (01122008), năm sinh hoặc số tuổi.';
+    else if (a >= 1900 && a <= cy){ o.birth = a; o.years = cy - a; o.months = o.years * 12; }
+    else if (a >= 0 && a <= 120){ o.years = a; o.months = Math.round(a * 12); }
+    else o.err = 'Năm sinh/tuổi không hợp lệ. Nhập năm sinh từ 1900 hoặc tuổi từ 0 đến 120.';
+    return o;
+  }
+  // dưới 3 tuổi: tự tính tuổi bằng tháng
+  function syncMonths(){
+    var b = ageBase(), el = $('a-months');
+    var under3 = !b.err && isFinite(b.months) && b.months < 36;
+    el.disabled = !under3;
+    if (!under3){ el.value = ''; S.monthsManual = false; el.placeholder = 'Tự tính khi dưới 3 tuổi'; return; }
+    el.placeholder = '0 – 35';
+    if (b.exact || !S.monthsManual) el.value = String(b.months);
+    if (b.exact) S.monthsManual = false;
+  }
   function readAge(){
-    var cy = new Date().getFullYear();
     var r = {ageEff: NaN, group: 'unknown', birth: null, years: NaN, months: NaN, err: '', desc: '', groupText: ''};
-    var rawA = $('a-age').value.trim(), rawM = $('a-months').value.trim();
-    var a = num('a-age'), mo = num('a-months');
-    if (rawA !== ''){
-      if (!isFinite(a)) r.err = 'Năm sinh/tuổi phải là một số.';
-      else if (a >= 1900 && a <= cy){ r.birth = a; r.years = cy - a; }
-      else if (a >= 0 && a <= 120){ r.years = Math.floor(a) === a ? a : a; }
-      else r.err = 'Năm sinh/tuổi không hợp lệ. Nhập năm sinh từ 1900 hoặc tuổi từ 0 đến 120.';
+    var b = ageBase(); r.birth = b.birth; r.years = b.years;
+    if (b.err){ r.err = b.err; return r; }
+    if (b.raw === '') return r;
+    var under3 = isFinite(b.months) && b.months < 36;
+    if (under3){
+      var rawM = $('a-months').value.trim(), mo = num('a-months');
+      if (rawM === '') mo = b.months;
+      if (!isFinite(mo) || mo < 0 || mo > 35 || Math.floor(mo) !== mo){ r.err = 'Tuổi theo tháng phải là số nguyên từ 0 đến 35.'; return r; }
+      r.months = mo; r.years = Math.floor(mo / 12); r.ageEff = mo / 12;
+      var src = b.dob ? 'Sinh ngày ' + b.dob.text + ', ' : (b.birth ? 'Sinh năm ' + b.birth + ', ' : '');
+      var est = !b.exact && !S.monthsManual ? ' (ước tính, nhập ngày sinh để chính xác)' : '';
+      r.desc = src + mo + ' tháng tuổi' + est;
+    } else {
+      r.ageEff = b.exact ? b.months / 12 : b.years;
+      if (b.dob) r.desc = 'Sinh ngày ' + b.dob.text + ' (' + b.years + ' tuổi)';
+      else if (b.birth) r.desc = 'Sinh năm ' + b.birth + ' (khoảng ' + fm(b.years) + ' tuổi)';
+      else r.desc = fm(b.years, 1) + ' tuổi';
     }
-    if (rawM !== ''){
-      if (!isFinite(mo) || mo < 0 || mo > 11) r.err = r.err || 'Tháng tuổi phải từ 0 đến 11.';
-      else r.months = mo;
-    }
-    if (!r.err && (isFinite(r.years) || isFinite(r.months))){
-      r.ageEff = (isFinite(r.years) ? r.years : 0) + (isFinite(r.months) ? r.months / 12 : 0);
-      r.group = r.ageEff < 16 ? 'child' : 'adult';
-      var d = '';
-      if (r.birth) d = 'Sinh năm ' + r.birth + ' (khoảng ' + fm(r.years) + ' tuổi' + (isFinite(r.months) && r.months > 0 ? ' ' + r.months + ' tháng' : '') + ')';
-      else if (isFinite(r.years) && r.years > 0) d = fm(r.years, 1) + ' tuổi' + (isFinite(r.months) && r.months > 0 ? ' ' + r.months + ' tháng' : '');
-      else d = (isFinite(r.months) ? r.months : 0) + ' tháng tuổi';
-      r.desc = d;
-      r.groupText = r.group === 'child' ? 'Trẻ em (dưới 16 tuổi)' : 'Người lớn (từ 16 tuổi)';
-    }
+    r.group = r.ageEff < 16 ? 'child' : 'adult';
+    r.groupText = r.group === 'child' ? 'Trẻ em (dưới 16 tuổi)' : 'Người lớn (từ 16 tuổi)';
     return r;
   }
 
@@ -1478,6 +2083,8 @@ button,input{font-family:inherit}
       pain: evalPain(),
       weight: evalWeight(ag),
       height: evalHeight(ag),
+      codes: parseCodes($('a-icd').value),
+      dx: $('a-dx').value.trim(),
       note: $('a-note').value.trim()
     };
   }
@@ -1633,7 +2240,9 @@ button,input{font-family:inherit}
     body += H('I. THÔNG TIN NGƯỜI BỆNH');
     body += TBL([3000, 6638], [
       '<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="' + HDR + '"/></w:tcPr>' + P(R('Họ và tên', {b: true}), {after: 0}) + '</w:tc>' + C(m.name || 'Chưa nhập', 6638),
-      '<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="' + HDR + '"/></w:tcPr>' + P(R('Năm sinh / Tuổi', {b: true}), {after: 0}) + '</w:tc>' + C(m.ag.err ? 'Không hợp lệ' : (m.ag.desc ? m.ag.desc + ' · ' + m.ag.groupText : 'Chưa nhập'), 6638)
+      '<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="' + HDR + '"/></w:tcPr>' + P(R('Ngày sinh / Tuổi', {b: true}), {after: 0}) + '</w:tc>' + C(m.ag.err ? 'Không hợp lệ' : (m.ag.desc ? m.ag.desc + ' · ' + m.ag.groupText : 'Chưa nhập'), 6638),
+      C('Mã ICD-10', 3000, {b: true, fill: HDR}) + C(m.codes.length ? m.codes.map(function(d){ return d.code; }).join('; ') : 'Chưa nhập', 6638),
+      C('Chẩn đoán', 3000, {b: true, fill: HDR}) + C(m.dx ? m.dx.split('\n').map(function(l){ return P(R(l), {after: 20}); }) : 'Chưa nhập', 6638)
     ]);
 
     body += H('II. DẤU HIỆU SINH TỒN');
@@ -1679,7 +2288,7 @@ button,input{font-family:inherit}
     body += H('VI. CHIỀU CAO LÝ TƯỞNG');
     body += idealTable(m.height);
 
-    body += H('VII. GHI CHÚ THÊM');
+    body += H('VII. HƯỚNG ĐIỀU TRỊ, CHĂM SÓC VÀ GHI CHÚ');
     body += TBL([9638], ['<w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/></w:tcPr>' + (m.note ? m.note.split('\n').map(function(l){ return P(R(l), {after: 40}); }).join('') : P(R('Không có', {i: true}), {after: 0})) + '</w:tc>']);
 
     body += P(R('Phiếu lập bằng Ứng dụng hỗ trợ điều dưỡng · Cử nhân Điều dưỡng TRẦN THANH PHÚC, Khoa Mắt, Trung tâm Y tế Giồng Riềng. Công cụ hỗ trợ, cần đối chiếu y lệnh và quy trình chuyên môn.', {i: true, sz: 18, color: '595959'}), {before: 160, after: 0});
@@ -1711,6 +2320,11 @@ button,input{font-family:inherit}
     return {bytes: bytes, name: fileName(M, when), blob: new Blob([bytes], {type: MIME})};
   }
 
+  async function toB64(f){
+    var u8 = f.bytes instanceof Uint8Array ? f.bytes : new Uint8Array(await f.blob.arrayBuffer()), bin = '';
+    for (var i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(bin);
+  }
   async function onSave(){
     var f; try { f = makeFile(); } catch (err){ status('Không tạo được file Word: ' + (err && err.message ? err.message : err)); return; }
     // 1) Trong claude.ai: dùng quyền tải xuống của trang
@@ -1723,7 +2337,13 @@ button,input{font-family:inherit}
         status('Không lưu được trong khung xem này (' + ((err && err.code) || 'lỗi') + '). Hãy dùng bản ứng dụng cài trên điện thoại hoặc máy tính.'); return;
       }
     }
-    // 2) Trình duyệt hoặc ứng dụng cài trên máy
+    // 2) Ứng dụng Android (APK): cầu nối gốc mở hộp thoại chọn nơi lưu
+    if (window.AndroidApp && typeof window.AndroidApp.saveFile === 'function'){
+      try { window.AndroidApp.saveFile(f.name, await toB64(f), MIME); status('Chọn thư mục để lưu file ' + f.name + '.'); }
+      catch (err){ status('Không lưu được file: ' + (err && err.message ? err.message : err)); }
+      return;
+    }
+    // 3) Trình duyệt hoặc ứng dụng cài trên máy (PWA)
     try {
       var url = URL.createObjectURL(f.blob), a = document.createElement('a');
       a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
@@ -1734,6 +2354,11 @@ button,input{font-family:inherit}
 
   async function onShare(){
     var f; try { f = makeFile(); } catch (err){ status('Không tạo được file Word.'); return; }
+    if (window.AndroidApp && typeof window.AndroidApp.shareFile === 'function'){
+      try { window.AndroidApp.shareFile(f.name, await toB64(f), MIME); status('Đã mở bảng chia sẻ, chọn Zalo, Drive, Email... để gửi phiếu.'); }
+      catch (err){ status('Không chia sẻ được file: ' + (err && err.message ? err.message : err)); }
+      return;
+    }
     try {
       var file = new File([f.blob], f.name, {type: MIME});
       await navigator.share({files: [file], title: 'Phiếu đánh giá người bệnh'});
@@ -1746,6 +2371,7 @@ button,input{font-family:inherit}
   function disarm(){ armed = false; clearTimeout(armTimer); var b = $('a-reset-btn'); b.classList.remove('armed'); b.textContent = 'Làm mới'; }
   function clearAll(){
     ['a-name','a-age','a-months','a-pulse','a-temp','a-rr','a-sbp','a-dbp','a-spo2','a-wt','a-ht','a-fh','a-mh','a-note'].forEach(function(id){ $(id).value = ''; });
+    S.monthsManual = false; resetDx(); syncMonths();
     document.querySelectorAll('.gcs-g input').forEach(function(i){ i.checked = false; });
     S.sex = null; S.pain = null; S.painMode = 'adult'; S.painManual = false;
     buildScores(); syncSeg(); render();
@@ -1783,15 +2409,42 @@ button,input{font-family:inherit}
     if (e.target.closest('#a-share-btn')){ onShare(); return; }
     if (e.target.closest('#a-reset-btn')){ onReset(); return; }
   });
+  function fmtDob(){
+    var el = $('a-age'), v = el.value.trim();
+    if (/^\d{8}$/.test(v)) el.value = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+  }
+  $('a-age').addEventListener('input', function(){ fmtDob(); syncMonths(); });
+  $('a-months').addEventListener('input', function(){ S.monthsManual = true; });
+  var sugTimer;
+  $('a-icd').addEventListener('input', function(){ clearTimeout(sugTimer); sugTimer = setTimeout(showSug, 120); syncDx(); });
+  $('a-icd').addEventListener('focus', showSug);
+  $('a-icd').addEventListener('blur', function(){ setTimeout(hideSug, 150); });
+  $('a-icd').addEventListener('keydown', function(e){
+    if ($('a-icd-sug').hidden || !DX.items.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+      e.preventDefault(); DX.hi = (DX.hi + (e.key === 'ArrowDown' ? 1 : -1) + DX.items.length) % DX.items.length;
+      document.querySelectorAll('#a-icd-sug .sug').forEach(function(o, i){ o.setAttribute('aria-selected', i === DX.hi ? 'true' : 'false'); if (i === DX.hi) o.scrollIntoView({block: 'nearest'}); });
+      $('a-icd').setAttribute('aria-activedescendant', 'sug-' + DX.hi);
+    } else if (e.key === 'Enter' && DX.hi >= 0){ e.preventDefault(); pickSug(DX.hi); render(); }
+    else if (e.key === 'Escape') hideSug();
+  });
+  $('a-icd-sug').addEventListener('mousedown', function(e){ e.preventDefault(); });
+  $('a-icd-sug').addEventListener('click', function(e){ var o = e.target.closest('.sug'); if (o){ pickSug(Number(o.getAttribute('data-i'))); render(); } });
+  $('a-dx-sync').addEventListener('click', forceDx);
+  $('a-care-sync').addEventListener('click', forceCare);
+  $('a-dx').addEventListener('input', function(){ if (parseCodes($('a-icd').value).length) $('a-dx-sync').hidden = !!DX.lastDx && $('a-dx').value.indexOf(DX.lastDx) === 0; });
+  $('a-note').addEventListener('input', function(){ if (parseCodes($('a-icd').value).length) $('a-care-sync').hidden = !!DX.lastCare && $('a-note').value.indexOf(DX.lastCare) === 0; });
   $('panel-assess').addEventListener('input', render);
   $('panel-assess').addEventListener('change', render);
   $('tab-calc').addEventListener('keydown', function(e){ if (e.key === 'ArrowRight'){ showTab('assess'); $('tab-assess').focus(); } });
   $('tab-assess').addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft'){ showTab('calc'); $('tab-calc').focus(); } });
 
+  if (window.AndroidApp) $('a-share-btn').hidden = false;
   try {
     if (!inArtifact && typeof navigator.canShare === 'function' && typeof File === 'function' && navigator.canShare({files: [new File([new Uint8Array(1)], 'a.docx', {type: MIME})]})) $('a-share-btn').hidden = false;
   } catch (err) {}
 
+  window.__appStatus = status;
   buildGcs(); buildScores(); syncSeg(); render();
 })();
 </script>

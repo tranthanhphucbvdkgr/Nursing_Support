@@ -6,6 +6,8 @@ Tác giả: Cử nhân Điều dưỡng TRẦN THANH PHÚC - Khoa Mắt, Trung t
 - manifest.webmanifest  : khai báo để điện thoại cài như một app (PWA)
 - sw.js                 : lưu sẵn file để dùng được khi không có mạng
 - icons/                : biểu tượng app (192, 512, maskable 512)
+- fonts.css, fonts/     : phông chữ tiếng Việt nhúng sẵn để chạy offline
+- android/              : mã nguồn và file cài đặt HoTroDieuDuong.apk cho Android
 
 2. DÙNG THỬ NGAY TRÊN MÁY TÍNH
 Giải nén, bấm đúp file index.html. Ứng dụng chạy luôn, không cần cài đặt.
@@ -46,3 +48,13 @@ nên nút Lưu (.docx) có thể không tải được file. Nếu gặp tình h
 6. LƯU Ý CHUYÊN MÔN
 Ngưỡng cảnh báo và công thức chỉ để tham khảo nhanh. Luôn đối chiếu y lệnh, phác đồ và quy trình của đơn vị.
 Kết quả cân nặng, chiều cao lý tưởng của trẻ em là ước tính, cần đối chiếu biểu đồ tăng trưởng WHO.
+
+
+CÀI APP ANDROID TỪ FILE APK (chạy offline hoàn toàn)
+- Tải: https://tranthanhphucbvdkgr.github.io/Nursing_Support/android/HoTroDieuDuong.apk
+- Mở file, cho phép "Cài ứng dụng không rõ nguồn gốc", bấm Cài đặt.
+- Nếu đã cài bản APK cũ được gửi trước đây: GỠ bản cũ trước rồi mới cài bản này (khóa ký đã đổi).
+- Nút "Lưu (.docx)" mở hộp thoại chọn nơi lưu; nút "Chia sẻ file" gửi phiếu qua Zalo, Drive, Email.
+- Đóng gói lại APK sau khi sửa index.html (máy Ubuntu/Debian):
+    KEYSTORE=/duong-dan/release.keystore KS_PASS=matkhau ./android/build.sh
+  File khóa ký KHÔNG để trong repo; giữ kỹ để các bản sau cài đè được.
