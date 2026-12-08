@@ -13,6 +13,7 @@
   - Chẩn đoán ICD-10 ngay trong thông tin người bệnh: tìm theo mã, tên bệnh hoặc triệu chứng; nhiều mã cách nhau bằng ";"; nội dung chẩn đoán tự điền theo danh mục Bộ Y tế, sửa được.
   - Hướng điều trị và chăm sóc tự gợi ý theo nhóm chẩn đoán, sửa và bổ sung được.
   - Sinh hiệu, Glasgow, đau, cân nặng/chiều cao lý tưởng; xuất phiếu Word (.docx).
+- **Tab Chẩn đoán điều dưỡng:** từ mã ICD-10 đã nhập, tự gợi ý 3–4 chẩn đoán điều dưỡng thiết yếu kèm mục tiêu chăm sóc (dùng 88 chẩn đoán mã CĐĐD-VN theo NANDA-I 2021–2023 và danh mục khoa Mắt). Sửa, xóa, thêm dòng trống hoặc thêm từ danh mục đầy đủ của mọi chuyên khoa; các dòng được đưa vào phiếu Word.
 - Chạy hoàn toàn offline: phông chữ, danh mục ICD-10 và mọi chức năng đều nằm sẵn trong ứng dụng.
 
 ## Cài lên điện thoại

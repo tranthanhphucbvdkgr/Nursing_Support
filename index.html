@@ -246,6 +246,32 @@ button,input{font-family:inherit}
   .r-val{font-size:44px}
 }
 @media (prefers-reduced-motion:reduce){.bar i,.g-mark{transition:none}}
+.tabs{grid-template-columns:repeat(3,1fr)}
+.tabs button{font-size:14.5px;padding:8px 6px}
+@media (max-width:420px){.tabs button{font-size:13px}}
+.dx-stack{display:flex;flex-direction:column;gap:16px;max-width:900px;margin:0 auto}
+.dx-codes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dx-codes:empty{display:none}
+.dx-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.dxr{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.dxr-h{display:flex;align-items:center;gap:10px}
+.dxr-n{flex:none;width:26px;height:26px;border-radius:99px;background:var(--accent);color:var(--accent-fg);font-weight:800;font-size:13px;display:grid;place-items:center}
+.dxr-src{flex:1;min-width:0;font-size:12px;font-weight:600;color:var(--muted);line-height:1.3}
+.dxr label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dxr .ta{min-height:0;background:var(--surface);overflow:hidden}
+.dx-empty{margin:0;padding:14px;border:1px dashed var(--line);border-radius:12px;font-size:14px;color:var(--muted)}
+.dx-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+@media (max-width:560px){.dx-find{grid-template-columns:1fr}}
+.dx-sel{width:100%;min-height:44px;padding:8px 10px;font:inherit;font-size:15px;color:var(--fg);background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.dx-cat{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;overflow-y:auto;max-height:min(55vh,460px);background:var(--surface)}
+.dx-cat li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:10px 12px;border-top:1px solid var(--line)}
+.dx-cat li:first-child{border-top:0}
+.dx-cat .nm{font-size:14.5px;font-weight:600;line-height:1.35}
+.dx-cat .gl{grid-column:1;font-size:13px;color:var(--muted);line-height:1.4}
+.dx-cat .tg{grid-column:1;font-size:11.5px;font-weight:700;color:var(--accent)}
+.dx-cat .add{grid-column:2;grid-row:1 / span 3;align-self:center;min-height:36px;padding:6px 12px;border-radius:9px;border:1px solid var(--accent);background:transparent;color:var(--accent);font-weight:700;font-size:13px;cursor:pointer}
+.dx-cat .add:hover{background:var(--accent);color:var(--accent-fg)}
+.dx-status{margin:0;min-height:18px;font-size:13px;font-weight:600;color:var(--accent)}
 </style>
 
 <header class="band">
@@ -263,6 +289,7 @@ button,input{font-family:inherit}
   <div class="tabs" role="tablist" aria-label="Chọn phần ứng dụng">
     <button type="button" role="tab" id="tab-calc" data-tab="calc" aria-selected="true" aria-controls="panel-calc">Công cụ tính</button>
     <button type="button" role="tab" id="tab-assess" data-tab="assess" aria-selected="false" aria-controls="panel-assess">Đánh giá người bệnh</button>
+    <button type="button" role="tab" id="tab-dx" data-tab="dx" aria-selected="false" aria-controls="panel-dx">Chẩn đoán điều dưỡng</button>
   </div>
 
   <section id="panel-calc" role="tabpanel" aria-labelledby="tab-calc">
@@ -714,6 +741,35 @@ button,input{font-family:inherit}
         </div>
         <p class="a-status" id="a-status" role="status"></p>
         <p class="lead">Phiếu được tạo ngay trên thiết bị của bạn thành file Word gồm tất cả mục ở trên theo đúng thứ tự. Dữ liệu người bệnh không được gửi đi đâu và sẽ mất khi đóng ứng dụng nếu chưa lưu.</p>
+      </section>
+
+    </div>
+  </section>
+
+  <section id="panel-dx" role="tabpanel" aria-labelledby="tab-dx" hidden>
+    <div class="dx-stack">
+
+      <section class="acard" id="dx-main" aria-labelledby="t-dx-main">
+        <div class="card-h"><div><p class="eyebrow">Theo mã bệnh ICD-10 đã nhập</p><h2 id="t-dx-main">Chẩn đoán điều dưỡng và mục tiêu chăm sóc</h2></div></div>
+        <div class="dx-codes" id="dx-codes" aria-live="polite"></div>
+        <p class="lead" id="dx-hint">Nhập mã bệnh ở tab Đánh giá người bệnh, ứng dụng sẽ gợi ý 3–4 chẩn đoán điều dưỡng thiết yếu cùng mục tiêu chăm sóc. Mỗi dòng đều sửa, xóa hoặc bổ sung tùy ý.</p>
+        <div class="dx-actions">
+          <button type="button" class="btn-s" id="dx-reload">Nạp lại gợi ý theo mã bệnh</button>
+          <button type="button" class="btn-s" id="dx-blank">Thêm dòng trống</button>
+        </div>
+        <div id="dx-list" class="a-stack" style="gap:10px"></div>
+        <p class="dx-status" id="dx-status" role="status"></p>
+        <p class="lead">Danh mục theo 88 chẩn đoán điều dưỡng (mã CĐĐD-VN, lĩnh vực theo NANDA-I 2021–2023) và danh mục khoa Mắt của Trung tâm Y tế Giồng Riềng. Gợi ý chỉ là chẩn đoán có thể gặp theo nhóm bệnh, cần đối chiếu dữ liệu thực tế của người bệnh (dấu hiệu, triệu chứng, yếu tố liên quan) trước khi ghi vào hồ sơ. Các dòng ở đây được đưa vào phiếu Word khi bấm Lưu.</p>
+      </section>
+
+      <section class="acard" id="dx-add" aria-labelledby="t-dx-add">
+        <div class="card-h"><div><p class="eyebrow">Dùng cho mọi chuyên khoa</p><h2 id="t-dx-add">Thêm từ danh mục chẩn đoán điều dưỡng</h2></div></div>
+        <div class="dx-find">
+          <div class="f"><label for="dx-q">Tìm theo tên chẩn đoán, mục tiêu hoặc mã</label><div class="inp txt-inp"><input id="dx-q" type="search" autocomplete="off" spellcheck="false" placeholder="VD: đau, té ngã, NC006, đục thủy tinh thể"></div></div>
+          <div class="f"><label for="dx-dom">Lĩnh vực</label><select id="dx-dom" class="dx-sel"></select></div>
+        </div>
+        <ul class="dx-cat" id="dx-cat"></ul>
+        <p class="lead" id="dx-count"></p>
       </section>
 
     </div>
@@ -2288,7 +2344,19 @@ button,input{font-family:inherit}
     body += H('VI. CHIỀU CAO LÝ TƯỞNG');
     body += idealTable(m.height);
 
-    body += H('VII. HƯỚNG ĐIỀU TRỊ, CHĂM SÓC VÀ GHI CHÚ');
+    var dxr = window.__dxRows ? window.__dxRows() : [];
+    body += H('VII. CHẨN ĐOÁN ĐIỀU DƯỠNG VÀ MỤC TIÊU CHĂM SÓC');
+    if (dxr.length){
+      var drows = [C('STT', 700, {b: true, fill: HDR, jc: 'center'}) + C('Chẩn đoán điều dưỡng', 4300, {b: true, fill: HDR}) + C('Mục tiêu chăm sóc', 4638, {b: true, fill: HDR})];
+      dxr.forEach(function(r, i){
+        drows.push(C(String(i + 1), 700, {jc: 'center'}) + C(r.dx ? r.dx.split('\n').map(function(l){ return P(R(l), {after: 20}); }) : '', 4300) + C(r.goal ? r.goal.split('\n').map(function(l){ return P(R(l), {after: 20}); }) : '', 4638));
+      });
+      body += TBL([700, 4300, 4638], drows);
+    } else {
+      body += TBL([9638], ['<w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/></w:tcPr>' + P(R('Chưa có', {i: true}), {after: 0}) + '</w:tc>']);
+    }
+
+    body += H('VIII. HƯỚNG ĐIỀU TRỊ, CHĂM SÓC VÀ GHI CHÚ');
     body += TBL([9638], ['<w:tc><w:tcPr><w:tcW w:w="9638" w:type="dxa"/></w:tcPr>' + (m.note ? m.note.split('\n').map(function(l){ return P(R(l), {after: 40}); }).join('') : P(R('Không có', {i: true}), {after: 0})) + '</w:tc>']);
 
     body += P(R('Phiếu lập bằng Ứng dụng hỗ trợ điều dưỡng · Cử nhân Điều dưỡng TRẦN THANH PHÚC, Khoa Mắt, Trung tâm Y tế Giồng Riềng. Công cụ hỗ trợ, cần đối chiếu y lệnh và quy trình chuyên môn.', {i: true, sz: 18, color: '595959'}), {before: 160, after: 0});
@@ -2371,7 +2439,7 @@ button,input{font-family:inherit}
   function disarm(){ armed = false; clearTimeout(armTimer); var b = $('a-reset-btn'); b.classList.remove('armed'); b.textContent = 'Làm mới'; }
   function clearAll(){
     ['a-name','a-age','a-months','a-pulse','a-temp','a-rr','a-sbp','a-dbp','a-spo2','a-wt','a-ht','a-fh','a-mh','a-note'].forEach(function(id){ $(id).value = ''; });
-    S.monthsManual = false; resetDx(); syncMonths();
+    S.monthsManual = false; resetDx(); syncMonths(); if (window.__dxReset) window.__dxReset();
     document.querySelectorAll('.gcs-g input').forEach(function(i){ i.checked = false; });
     S.sex = null; S.pain = null; S.painMode = 'adult'; S.painManual = false;
     buildScores(); syncSeg(); render();
@@ -2386,7 +2454,7 @@ button,input{font-family:inherit}
 
   /* ---------- Tab ---------- */
   function showTab(t){
-    ['calc', 'assess'].forEach(function(k){
+    ['calc', 'assess', 'dx'].forEach(function(k){
       var on = k === t;
       $('panel-' + k).hidden = !on;
       $('tab-' + k).setAttribute('aria-selected', on ? 'true' : 'false');
@@ -2437,7 +2505,8 @@ button,input{font-family:inherit}
   $('panel-assess').addEventListener('input', render);
   $('panel-assess').addEventListener('change', render);
   $('tab-calc').addEventListener('keydown', function(e){ if (e.key === 'ArrowRight'){ showTab('assess'); $('tab-assess').focus(); } });
-  $('tab-assess').addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft'){ showTab('calc'); $('tab-calc').focus(); } });
+  $('tab-assess').addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft'){ showTab('calc'); $('tab-calc').focus(); } else if (e.key === 'ArrowRight'){ showTab('dx'); $('tab-dx').focus(); } });
+  $('tab-dx').addEventListener('keydown', function(e){ if (e.key === 'ArrowLeft'){ showTab('assess'); $('tab-assess').focus(); } });
 
   if (window.AndroidApp) $('a-share-btn').hidden = false;
   try {
@@ -2449,5 +2518,228 @@ button,input{font-family:inherit}
 })();
 </script>
 
+
+<script>
+(function(){
+  'use strict';
+  var CAT = [["NC001","Nâng cao sức khỏe","Giảm tham gia các hoạt động giải trí/thư giãn","Người bệnh tham gia được các hoạt động giải trí, thư giãn phù hợp với tình trạng sức khỏe"],["NC002","Nâng cao sức khỏe","Nguy cơ giảm tham gia vào các hoạt động giải trí/thư giãn","Người bệnh duy trì được thói quen và sự tham gia các hoạt động giải trí hiện có"],["NC003","Nâng cao sức khỏe","Hành vi ít vận động quá mức","Người bệnh tăng cường mức độ vận động thể chất hàng ngày một cách an toàn"],["NC004","Nâng cao sức khỏe","Tự quản lý sức khỏe không hiệu quả","Người bệnh hiểu và thể hiện được khả năng tự quản lý sức khỏe, tuân thủ phác đồ điều trị"],["NC005","Nâng cao sức khỏe","Nguy cơ tự quản lý sức khỏe không hiệu quả","Người bệnh duy trì được khả năng tự chăm sóc và áp dụng đúng các biện pháp dự phòng"],["NC006","Nâng cao sức khỏe","Nguy cơ tự quản lý đường huyết không hiệu quả","Đường huyết của người bệnh được duy trì ổn định trong giới hạn mục tiêu an toàn"],["NC007","Nâng cao sức khỏe","Quản lý buồn nôn không hiệu quả","Người bệnh kiểm soát và làm giảm được cảm giác buồn nôn, không bị nôn ói"],["NC008","Nâng cao sức khỏe","Kiến thức sức khỏe không đầy đủ","Người bệnh trình bày đúng và thực hành được các kiến thức cần thiết về sức khỏe/bệnh lý"],["NC009","Nâng cao sức khỏe","Hội chứng suy nhược ở người cao tuổi","Người bệnh cải thiện thể trạng, giảm mệt mỏi và duy trì được sự tự chủ trong sinh hoạt"],["DD001","Dinh dưỡng","Lượng dinh dưỡng nạp vào/đưa vào không đầy đủ","Người bệnh nhận đủ lượng calo và dưỡng chất cần thiết, cải thiện hoặc duy trì cân nặng"],["DD002","Dinh dưỡng","Nguy cơ lượng dinh dưỡng nạp vào/đưa vào cơ thể không đầy đủ","Tình trạng dinh dưỡng của người bệnh được duy trì ổn định, không để xảy ra sụt cân"],["DD003","Dinh dưỡng","Nguy cơ cung cấp năng lượng–đạm không đầy đủ","Đảm bảo lượng đạm và năng lượng nạp vào đáp ứng đủ nhu cầu chuyển hóa của cơ thể"],["DD004","Dinh dưỡng","Cho con bú không hiệu quả","Sản phụ nắm được kỹ thuật, trẻ ngậm bắt vú đúng và bú sữa mẹ hiệu quả"],["DD005","Dinh dưỡng","Gián đoạn việc nuôi con hoàn toàn bằng sữa mẹ","Khôi phục, duy trì nguồn sữa và quá trình nuôi con hoàn toàn bằng sữa mẹ"],["DD006","Dinh dưỡng","Động lực ăn uống không hiệu quả","Người bệnh khôi phục lại cảm giác thèm ăn và hứng thú với các bữa ăn"],["DD007","Dinh dưỡng","Rối loạn nuốt","Người bệnh thực hiện phản xạ nuốt an toàn, không bị nghẹn hoặc hít sặc"],["DD008","Dinh dưỡng","Tăng bilirubin huyết ở trẻ sơ sinh","Nồng độ bilirubin trong máu của trẻ giảm dần và trở về mức an toàn sinh lý"],["DD009","Dinh dưỡng","Nguy cơ tăng bilirubin huyết ở trẻ sơ sinh","Trẻ được theo dõi sát và không tiến triển tình trạng vàng da do tăng bilirubin quá mức"],["DD010","Dinh dưỡng","Nguy cơ mất cân bằng nước - điện giải","Nước và các chỉ số điện giải của người bệnh được duy trì trong giới hạn bình thường"],["DD011","Dinh dưỡng","Thừa thể tích dịch cơ thể","Lượng dịch cơ thể trở về mức cân bằng, giảm các triệu chứng phù nề, khó thở do ứ dịch"],["DD012","Dinh dưỡng","Giảm thể tích dịch cơ thể","Khôi phục và duy trì đủ thể tích tuần hoàn, dấu hiệu mất nước được cải thiện"],["BT001","Bài tiết và trao đổi chất","Nguy cơ bí tiểu","Người bệnh duy trì khả năng bài xuất nước tiểu bình thường, không ứ đọng bàng quang"],["BT002","Bài tiết và trao đổi chất","Tiểu không tự chủ","Người bệnh kiểm soát được việc tiểu tiện hoặc được giữ khô ráo, sạch sẽ, không hăm loét"],["BT003","Bài tiết và trao đổi chất","Nguy cơ rối loạn nhu động ruột","Nhu động ruột của người bệnh duy trì ở mức bình thường, chức năng tiêu hóa ổn định"],["BT004","Bài tiết và trao đổi chất","Rối loạn đại tiện","Người bệnh đại tiện dễ dàng, phân mềm và theo chu kỳ đều đặn"],["BT005","Bài tiết và trao đổi chất","Rối loạn trao đổi khí","Quá trình thông khí phế nang mao mạch cải thiện, SpO2 và khí máu trong giới hạn mục tiêu"],["HD001","Hoạt động và nghỉ ngơi","Ngủ không ngon giấc","Người bệnh cải thiện được chất lượng giấc ngủ, ngủ đủ giấc và cảm thấy tỉnh táo khi dậy"],["HD002","Hoạt động và nghỉ ngơi","Nguy cơ rối loạn giấc ngủ","Người bệnh duy trì được chu kỳ giấc ngủ sinh lý bình thường, không bị gián đoạn"],["HD003","Hoạt động và nghỉ ngơi","Nguy cơ giảm khả năng vận động","Người bệnh duy trì được phạm vi vận động của các khớp và sức mạnh cơ bắp"],["HD004","Hoạt động và nghỉ ngơi","Giảm khả năng vận động","Người bệnh cải thiện khả năng di chuyển hoặc thích nghi an toàn với giới hạn vận động"],["HD005","Hoạt động và nghỉ ngơi","Nguy cơ rối loạn phục hồi sau phẫu thuật","Người bệnh hồi phục vết thương và các chức năng sinh lý tốt sau mổ, không biến chứng"],["HD006","Hoạt động và nghỉ ngơi","Nguy cơ mất cân bằng huyết áp","Chỉ số huyết áp của người bệnh được kiểm soát ổn định trong giới hạn an toàn"],["HD007","Hoạt động và nghỉ ngơi","Nguy cơ giảm cung lượng tim","Cung lượng tim được đảm bảo, duy trì tưới máu tốt cho các cơ quan quan trọng"],["HD008","Hoạt động và nghỉ ngơi","Nguy cơ tưới máu mô não không hiệu quả","Tưới máu não được duy trì ổn định, tri giác người bệnh tỉnh táo, không có dấu hiệu thần kinh khu trú"],["HD009","Hoạt động và nghỉ ngơi","Nguy cơ tưới máu mô ngoại biên không hiệu quả","Tưới máu ngoại biên tốt, các đầu chi ấm hồng, mạch quay/mạch mu chân bắt rõ"],["HD010","Hoạt động và nghỉ ngơi","Kiểu thở không hiệu quả","Người bệnh thở êm dịu, nhịp thở đều, giảm độ co kéo cơ hô hấp phụ"],["HD011","Hoạt động và nghỉ ngơi","Suy giảm khả năng thông khí tự nhiên","Cải thiện khả năng thông khí tự nhiên, hỗ trợ người bệnh tự thở hiệu quả"],["HD012","Hoạt động và nghỉ ngơi","Đáp ứng cai thở máy kém","Người bệnh thích nghi tốt với quá trình cai máy thở và tự thở độc lập thành công"],["HD013","Hoạt động và nghỉ ngơi","Suy giảm khả năng tự chăm sóc","Người bệnh tự thực hiện hoặc tham gia tối đa vào các hoạt động vệ sinh cá nhân hàng ngày"],["NT001","Nhận thức/ ý thức","Rối loạn ý thức","Ý thức của người bệnh được cải thiện hoặc duy trì ở mức tỉnh táo, có định hướng"],["NT002","Nhận thức/ ý thức","Rối loạn hành vi","Người bệnh kiểm soát được hành vi, giảm thiểu các kích động, bốc đồng"],["NT003","Nhận thức/ ý thức","Thiếu kiến thức về sức khỏe","Người bệnh có thể giải thích lại và thực hành đúng nội dung giáo dục sức khỏe đã được hướng dẫn"],["NT004","Nhận thức/ ý thức","Suy giảm trí nhớ","Người bệnh duy trì nhận thức, biết sử dụng các công cụ/biện pháp hỗ trợ ghi nhớ an toàn"],["NT005","Nhận thức/ ý thức","Suy giảm khả năng ra quyết định","Người bệnh đủ tự tin và nhận thức để tham gia vào quá trình ra quyết định chăm sóc y tế"],["NT006","Nhận thức/ ý thức","Rối loạn/suy giảm giao tiếp bằng lời nói","Người bệnh thiết lập được phương thức giao tiếp hiệu quả (bằng lời hoặc công cụ hỗ trợ)"],["TN001","Tự nhận thức bản thân","Không đủ niềm tin về sức khỏe bản thân","Người bệnh xây dựng tâm lý tích cực, có kỳ vọng thực tế vào quá trình điều trị và phục hồi"],["QH001","Vai trò các mối quan hệ","Nguy cơ rối loạn hành vi gắn kết","Duy trì mối liên kết chặt chẽ, tương tác tích cực giữa người bệnh và gia đình/nhân viên y tế"],["QH002","Vai trò các mối quan hệ","Nguy cơ quá trình mang thai/sinh con không hiệu quả","Quá trình theo dõi thai kỳ và chuyển dạ diễn ra an toàn, mẹ tròn con vuông"],["TD001","Chức năng tình dục","Suy giảm chức năng tình dục","Người bệnh hiểu nguyên nhân và áp dụng được các biện pháp thích ứng với sự thay đổi chức năng"],["CT001","Khả năng đối phó/chịu đựng căng thẳng","Nguy cơ mắc hội chứng sau sang chấn","Người bệnh thích ứng tâm lý tốt, không xuất hiện các biểu hiện hoảng loạn sau sang chấn"],["CT002","Khả năng đối phó/chịu đựng căng thẳng","Đối phó không hiệu quả với tình huống gây căng thẳng","Người bệnh biết cách vận dụng các cơ chế đối phó tích cực để vượt qua căng thẳng"],["CT003","Khả năng đối phó/chịu đựng căng thẳng","Lo âu quá mức","Người bệnh giảm thiểu cảm giác lo âu, bồn chồn, cảm thấy an tâm và hợp tác điều trị"],["CT004","Khả năng đối phó/chịu đựng căng thẳng","Điều hòa cảm xúc không hiệu quả","Người bệnh nhận diện và tự kiểm soát, cân bằng lại được cảm xúc của bản thân"],["CT005","Khả năng đối phó/chịu đựng căng thẳng","Nguy cơ hội chứng cai chất gây nghiện cấp","Người bệnh vượt qua giai đoạn cai nghiện cấp an toàn, các triệu chứng cai được kiểm soát"],["NS001","Nguyên tắc sống","Sẵn sàng tăng cường sức khỏe tinh thần - tâm linh","Người bệnh đạt được sự bình an trong tâm hồn, gia tăng sự hài lòng về cuộc sống"],["AT001","An toàn/bảo vệ","Nguy cơ nhiễm trùng","Người bệnh không mắc các nhiễm khuẩn liên quan đến chăm sóc y tế, chỉ số viêm bình thường"],["AT002","An toàn/bảo vệ","Nguy cơ nhiễm trùng vết mổ/ vết thương","Vết mổ/vết thương khô, liền mép tốt, không có dấu hiệu sưng, nóng, đỏ, có mủ"],["AT003","An toàn/bảo vệ","Nguy cơ tổn thương thực thể","Đảm bảo môi trường an toàn tuyệt đối, người bệnh không bị bất kỳ chấn thương vật lý nào"],["AT004","An toàn/bảo vệ","Nguy cơ tổn thương giác mạc mắt","Giác mạc của người bệnh được bảo vệ toàn vẹn, không bị xước hoặc viêm loét"],["AT005","An toàn/bảo vệ","Khô mắt","Mắt được duy trì độ ẩm đầy đủ, không còn tình trạng khô rát, đỏ, cộm"],["AT006","An toàn/bảo vệ","Nguy cơ tổn thương do áp lực","Ngăn ngừa hiệu quả tổn thương mô tỳ đè, vùng da tại các điểm xương nhô ra còn nguyên vẹn"],["AT007","An toàn/bảo vệ","Nguy cơ tổn thương đường tiết niệu","Đường niệu đạo toàn vẹn, không trầy xước hay viêm nhiễm trong quá trình lưu ống thông tiểu"],["AT008","An toàn/bảo vệ","Nguy cơ suy giảm tính toàn vẹn của da","Duy trì hàng rào bảo vệ da nguyên vẹn, không xảy ra hăm lở, dị ứng hay bong tróc"],["AT009","An toàn/bảo vệ","Suy giảm tính toàn vẹn của niêm mạc miệng","Niêm mạc miệng và môi được giữ sạch sẽ, mềm ẩm, các vết loét/viêm miệng lành lặn"],["AT010","An toàn/bảo vệ","Nguy cơ té ngã","Người bệnh di chuyển an toàn, không có sự cố té ngã xảy ra trong suốt quá trình nằm viện"],["AT011","An toàn/bảo vệ","Nguy cơ hít sặc","Người bệnh nhai nuốt an toàn, đường thở thông thoáng, không hít sặc thức ăn hoặc dịch vị"],["AT012","An toàn/bảo vệ","Làm sạch đường thở không hiệu quả","Phản xạ ho có hiệu quả, đờm dãi được tống xuất tốt giúp đường hô hấp luôn thông thoáng"],["AT013","An toàn/bảo vệ","Nguy cơ chảy máu quá mức","Tình trạng rối loạn đông máu được kiểm soát, không xảy ra biến chứng xuất huyết ồ ạt"],["AT014","An toàn/bảo vệ","Nguy cơ sốc","Huyết động học duy trì ổn định, tưới máu mô đầy đủ, không xuất hiện các dấu hiệu của sốc"],["AT015","An toàn/bảo vệ","Nguy cơ huyết khối","Người bệnh duy trì tuần hoàn tĩnh mạch tốt, không hình thành các cục máu đông"],["AT016","An toàn/bảo vệ","Nguy cơ trốn khỏi bệnh viện","Người bệnh an tâm điều trị, được giám sát an toàn và tuân thủ nội quy lưu trú của cơ sở y tế"],["AT017","An toàn/bảo vệ","Nguy cơ gây bạo lực cho người khác","Người bệnh giữ được bình tĩnh, hợp tác, không có các hành vi hung hăng hay tấn công"],["AT018","An toàn/bảo vệ","Nguy cơ tự tử hoặc tự gây thương tích","Tính mạng của người bệnh được bảo vệ an toàn, kiểm soát chặt chẽ các hành vi tiêu cực"],["AT019","An toàn/bảo vệ","Hành vi tự gây thương tích không nhằm mục đích tự sát","Người bệnh từ bỏ các hành vi tự gây hại thể chất, học được cách giải tỏa căng thẳng lành mạnh"],["AT020","An toàn/bảo vệ","Nguy cơ phản ứng dị ứng","Người bệnh không tiếp xúc với dị nguyên, không có biểu hiện nổi mề đay, mẩn ngứa hay sốc phản vệ"],["AT021","An toàn/bảo vệ","Rối loạn thân nhiệt","Nhiệt độ cơ thể của người bệnh được duy trì ổn định trong khoảng giới hạn bình thường (36.5°C - 37.5°C)"],["AT022","An toàn/bảo vệ","Giảm thân nhiệt ở trẻ sơ sinh","Trẻ được ủ ấm liên tục (ví dụ qua phương pháp Kangaroo), nhiệt độ cốt lõi duy trì trên 36.5°C"],["AT023","An toàn/bảo vệ","Nguy cơ giảm thân nhiệt","Người bệnh được giữ đủ ấm, không xảy ra tình trạng hạ nhiệt độ cơ thể xuống dưới ngưỡng an toàn"],["AT024","An toàn/bảo vệ","Giảm thân nhiệt","Thân nhiệt người bệnh tăng trở lại mức bình thường, tuần hoàn ngoại biên hồng hào, ấm áp"],["AT025","An toàn/bảo vệ","Nguy cơ tăng/Tăng thân nhiệt","Thân nhiệt được hạ sốt an toàn về mức bình thường, phòng ngừa được các cơn co giật do sốc nhiệt"],["TM001","Thoải mái","Không thoải mái về thể chất","Người bệnh cảm thấy dễ chịu, các yếu tố gây khó chịu (mồ hôi, tư thế, nhiệt độ phòng) được loại bỏ"],["TM002","Thoải mái","Đau cấp tính","Cường độ đau của người bệnh giảm đáng kể (đánh giá qua thang điểm đau), cảm thấy dễ chịu hơn"],["TM003","Thoải mái","Đau mạn tính","Người bệnh quản lý và thích nghi tốt với cơn đau mạn, cải thiện khả năng vận động và sinh hoạt"],["TM004","Thoải mái","Đau chuyển dạ","Sản phụ biết cách phối hợp nhịp thở và thư giãn để vượt qua cơn gò tử cung, giảm đau hiệu quả"],["TM005","Thoải mái","Cảm giác cô đơn","Người bệnh cảm nhận được sự đồng cảm, gia tăng mức độ chia sẻ và tương tác với những người xung quanh"],["TG001","Sự tăng trưởng","Chậm tăng trưởng ở trẻ em","Biểu đồ tăng trưởng của trẻ (chiều cao, cân nặng) tiến triển tích cực, tiệm cận với chuẩn lứa tuổi"],["TG002","Sự tăng trưởng","Chậm phát triển ở trẻ","Trẻ đạt được những mốc phát triển mới về tâm thần - vận động phù hợp với chương trình can thiệp"],["TG003","Sự tăng trưởng","Phản ứng mút - nuốt không hiệu quả ở trẻ nhũ nhi","Trẻ mút vú có lực, nuốt nhịp nhàng, không bị sặc và đảm bảo đủ lượng sữa trong mỗi cữ bú"]];      /* [mã, lĩnh vực, chẩn đoán, mục tiêu] */
+  var EYE = [["Đục thủy tinh thể","H25|H26|H28|Q12\\.0",[["Thị lực giảm liên quan đến thể thủy tinh đục","Cải thiện thị lực"],["Người bệnh lo lắng do thiếu thông tin về phẫu thuật và kết quả phẫu thuật","Người bệnh được cung cấp kiến thức về phẫu thuật và an tâm, hợp tác"],["Đau/khó chịu tại mắt liên quan đến can thiệp phẫu thuật","Giảm đau/khó chịu tại mắt cho người bệnh"],["Ngủ không ngon giấc liên quan đến lo lắng về can thiệp phẫu thuật","Người bệnh ngủ ngon"],["Nguy cơ té ngã liên quan đến thị lực và môi trường xung quanh","Người bệnh di chuyển an toàn, không té ngã"],["Nguy cơ khô mắt liên quan đến can thiệp phẫu thuật","Giảm khô mắt"]]],["Mộng thịt","H11\\.0",[["Giảm thị lực liên quan đến mộng thịt che phủ vùng giác mạc","Cải thiện thị lực"],["Người bệnh lo lắng do thiếu thông tin về phẫu thuật và kết quả phẫu thuật","Người bệnh được cung cấp kiến thức về phẫu thuật và an tâm, hợp tác"],["Đau/khó chịu tại mắt liên quan đến can thiệp phẫu thuật","Giảm đau/khó chịu tại mắt cho người bệnh"],["Khô mắt liên quan đến can thiệp phẫu thuật","Giảm khô mắt"],["Ngủ không ngon giấc liên quan đến lo lắng về can thiệp phẫu thuật","Người bệnh ngủ ngon"],["Nguy cơ tái phát mộng thịt","Người bệnh hiểu và thực hiện đúng các biện pháp phòng ngừa"]]],["Dị vật kết mạc","T15\\.1|T15\\.9",[["Đau/khó chịu tại mắt (cộm, xốn, chảy nước mắt) liên quan đến dị vật kết mạc","Giảm đau/khó chịu tại mắt cho người bệnh"],["Tổn thương kết mạc liên quan đến dị vật kết mạc","Giảm tổn thương kết mạc"],["Người bệnh lo lắng do thiếu kiến thức về bệnh","Người bệnh được cung cấp kiến thức về bệnh"],["Nguy cơ nhiễm khuẩn do thiếu kiến thức chăm sóc về bệnh","Người bệnh được cung cấp kiến thức về bệnh"]]],["Dị vật giác mạc","T15\\.0|T15\\.8",[["Đau/khó chịu tại mắt (cộm, xốn, chảy nước mắt) liên quan đến dị vật giác mạc","Giảm đau/khó chịu tại mắt cho người bệnh"],["Tổn thương bề mặt giác mạc liên quan đến dị vật giác mạc","Giảm tổn thương bề mặt giác mạc"],["Khô mắt liên quan đến tổn thương bề mặt giác mạc","Giảm khô mắt"],["Người bệnh lo lắng do thiếu kiến thức về bệnh","Người bệnh được cung cấp kiến thức về bệnh"],["Nguy cơ nhiễm khuẩn do thiếu kiến thức chăm sóc về bệnh","Người bệnh được cung cấp kiến thức về bệnh"],["Nguy cơ giảm thị lực liên quan đến tổn thương bề mặt giác mạc","Duy trì thị lực"]]],["Viêm kết mạc","H10|B30",[["Đau/khó chịu tại mắt (đỏ, ngứa, cộm, xốn, ghèn) liên quan đến viêm kết mạc","Giảm khó chịu tại mắt cho người bệnh"],["Rối loạn cảm nhận thị giác liên quan tình trạng viêm và tăng tiết dịch","Giảm dịch tiết và thị lực trở về như trước bệnh"],["Người bệnh lo lắng do thiếu kiến thức về bệnh","Người bệnh được cung cấp kiến thức về bệnh"],["Nguy cơ lây nhiễm liên quan tác nhân gây bệnh","Người bệnh có kiến thức về bệnh và hiểu được cách phòng bệnh"]]],["U kết mạc","D31\\.0|D09\\.2",[["Khó chịu tại mắt (cộm) liên quan đến u kết mạc","Giảm khó chịu cho người bệnh"],["Người bệnh lo lắng do thiếu thông tin về phẫu thuật và kết quả phẫu thuật","Người bệnh được cung cấp kiến thức về phẫu thuật và an tâm, hợp tác"],["Đau/khó chịu tại mắt liên quan đến can thiệp phẫu thuật","Giảm đau/khó chịu tại mắt cho người bệnh"],["Nguy cơ tái phát u kết mạc","Người bệnh nhận biết được các dấu hiệu bất thường"]]],["Viêm giác mạc","H16|H19|B00\\.5",[["Đau/khó chịu tại mắt (đỏ, cộm, xốn, ghèn, chảy nước mắt) liên quan đến viêm giác mạc","Giảm khó chịu cho người bệnh"],["Thị lực giảm liên quan tình trạng viêm giác mạc","Cải thiện thị lực, đưa thị lực trở về như trước bệnh"],["Người bệnh lo lắng do thiếu kiến thức về bệnh","Người bệnh được cung cấp kiến thức về bệnh"],["Khô mắt liên quan đến viêm giác mạc","Giảm khô mắt"],["Nguy cơ lây nhiễm liên quan tác nhân gây bệnh","Người bệnh có kiến thức về bệnh và hiểu được cách phòng bệnh"]]],["Quặm, lông xiêu","H02\\.0",[["Đau/khó chịu tại mắt (cộm, xốn, chảy nước mắt) liên quan đến quặm, lông xiêu","Giảm khó chịu tại mắt"],["Người bệnh lo lắng do thiếu kiến thức về bệnh","Người bệnh được cung cấp kiến thức"],["Nguy cơ tổn thương giác mạc, kết mạc do lông xiêu cọ xát vào","Loại bỏ yếu tố gây tổn thương"],["Nguy cơ giảm thị lực liên quan đến tổn thương giác mạc do lông mi cọ xát kéo dài","Duy trì thị lực hiện tại"],["Nguy cơ tái phát quặm/lông xiêu","Hạn chế nguy cơ tái phát"]]],["Xuất huyết kết mạc","H11\\.3",[["Đau/khó chịu tại mắt (đỏ, xốn) liên quan đến tình trạng xuất huyết","Giảm đau/khó chịu tại mắt cho người bệnh"],["Lo lắng liên quan đến tình trạng xuất huyết kết mạc","Giảm lo lắng cho người bệnh"],["Nguy cơ xuất huyết kết mạc lan rộng","Người bệnh tuân thủ nguyên tắc điều trị, chăm sóc"]]],["Bệnh lệ đạo (tắc/hẹp lệ đạo, viêm đường lệ, chấn thương lệ đạo)","H04|S01\\.1",[["Đau/khó chịu tại mắt (chảy nước mắt sống) liên quan đến bệnh của lệ đạo","Giảm đau/khó chịu tại mắt cho người bệnh"],["Nguy cơ nhiễm khuẩn liên quan đến ứ đọng nước mắt và dịch tiết","Không xuất hiện các dấu hiệu nhiễm khuẩn"],["Người bệnh lo lắng do thiếu kiến thức về bệnh","Người bệnh được cung cấp kiến thức về bệnh"]]]];      /* [bệnh, regex mã, [[chẩn đoán, mục tiêu], ...]] */
+  /* Gợi ý theo nhóm mã ICD-10 (regex trên mã) → danh sách mã CĐĐD-VN theo thứ tự ưu tiên */
+  var RULES = [
+    [/^A9[01]/, ['AT025','DD010','AT013','AT014']],
+    [/^A0[0-9]/, ['DD012','BT004','DD010','AT001']],
+    [/^A1[5-9]/, ['AT012','DD001','NC004','AT001']],
+    [/^B2[0-4]/, ['NC004','AT001','CT003','NC008']],
+    [/^B1[5-9]/, ['NC008','DD001','AT001','CT003']],
+    [/^[AB]/, ['AT025','AT001','AT008','NC008']],
+    [/^U07/, ['AT012','BT005','AT025','AT001']],
+    [/^C|^D[0-4]/, ['TM003','DD001','CT003','AT001']],
+    [/^D6[5-9]/, ['AT013','AT010','NC008','AT014']],
+    [/^D[5-8]/, ['DD001','AT010','NC008','AT013']],
+    [/^E1[0-4]/, ['NC006','NC004','AT008','AT001']],
+    [/^E6/, ['NC003','NC004','NC008']],
+    [/^E4[0-6]|^E5/, ['DD001','DD003','NC008']],
+    [/^E8[0-7]/, ['DD012','DD010','NC008']],
+    [/^E/, ['NC004','NC008','CT003']],
+    [/^F0/, ['NT004','AT010','NT005','HD013']],
+    [/^F1/, ['CT005','NT002','AT003','CT002']],
+    [/^F2/, ['NT002','AT018','AT017','NC004']],
+    [/^F3/, ['AT018','CT004','HD001','TN001']],
+    [/^F4/, ['CT003','CT002','HD001','NC008']],
+    [/^F/, ['CT002','NT002','HD001']],
+    [/^G4[01]/, ['AT003','AT010','NC004','NT003']],
+    [/^G43|^G44|^R51/, ['TM002','TM001','NC008']],
+    [/^I6[0-9]/, ['HD008','HD004','DD007','AT011']],
+    [/^G/, ['HD004','AT010','HD013','NC008']],
+    [/^H81/, ['AT010','TM001','NT003']],
+    [/^H40/, ['TM002','NT003','NC004','AT010']],
+    [/^H[0-5]|^S05/, ['NT003','CT003','AT010','AT001']],
+    [/^H/, ['TM002','NT003','AT010']],
+    [/^I50|^I11\.0|^I13/, ['DD011','HD010','HD007','NT003']],
+    [/^I1[0-5]/, ['HD006','NT003','NC004','AT010']],
+    [/^I2[0-5]/, ['TM002','HD007','CT003','NT003']],
+    [/^I26/, ['HD010','BT005','AT015','CT003']],
+    [/^I8[0-2]/, ['AT015','HD009','TM002','NT003']],
+    [/^I/, ['HD007','HD009','NT003']],
+    [/^J1[0-8]/, ['AT012','BT005','AT025','HD010']],
+    [/^J0|^J2[0-2]/, ['AT012','AT025','HD010','NT003']],
+    [/^J4|^J96/, ['HD010','AT012','BT005','NT003']],
+    [/^J/, ['HD010','AT012','NT003']],
+    [/^K0/, ['AT009','TM002','DD001']],
+    [/^K2[5-9]|^K3[01]/, ['TM002','NC007','DD006','NC008']],
+    [/^K3[5-8]|^K4|^K56|^K8/, ['TM002','HD005','AT002','AT001']],
+    [/^K7/, ['DD011','DD001','AT013','NC008']],
+    [/^K/, ['BT004','TM001','DD001','NC008']],
+    [/^L89/, ['AT006','AT008','HD004','DD001']],
+    [/^L/, ['AT008','TM001','AT001','NC008']],
+    [/^M/, ['TM003','HD004','AT010','NC008']],
+    [/^N1[0-2]/, ['TM002','AT025','AT001','NC008']],
+    [/^N1[3-9]/, ['DD011','DD010','NC004','NT003']],
+    [/^N3|^N40/, ['AT001','BT001','TM001','NC008']],
+    [/^N/, ['TM002','AT001','NC008','CT003']],
+    [/^O6|^O7[0-5]/, ['TM004','QH002','CT003','AT013']],
+    [/^O8[0-4]/, ['TM002','DD004','AT002','AT001']],
+    [/^O[0-5]|^O8|^O9/, ['QH002','CT003','NC008','AT013']],
+    [/^P59/, ['DD008','AT022','DD004','NC008']],
+    [/^P/, ['AT022','TG003','DD004','AT001']],
+    [/^Q/, ['NC008','CT003','TG001','HD013']],
+    [/^R50/, ['AT025','DD010','NC008']],
+    [/^R0[5-9]/, ['HD010','AT012','BT005','CT003']],
+    [/^R1/, ['TM002','NC007','DD010']],
+    [/^R4[0-4]|^R56/, ['NT001','AT003','AT011']],
+    [/^R/, ['TM001','NC008','AT001']],
+    [/^S06/, ['NT001','AT003','TM002','HD008']],
+    [/^S|^T0|^T1[0-4]|^V|^W|^X|^Y/, ['TM002','AT002','HD004','CT003']],
+    [/^T2|^T3[0-2]/, ['TM002','AT002','DD012','AT008']],
+    [/^T78/, ['AT020','BT005','AT014','NC008']],
+    [/^T3[6-9]|^T[4-6]/, ['NT001','BT005','AT011','AT014']],
+    [/^T/, ['TM002','AT003','NC008']],
+    [/^Z3[4-9]/, ['QH002','NC008','DD001']],
+    [/^Z/, ['NC008','CT003','TM001']]
+  ];
+  var FALLBACK = ['NC008','TM001','AT001'];
+  var MAXAUTO = 4;
+
+  var byCode = {}; CAT.forEach(function(r){ byCode[r[0]] = r; });
+  var eyeRe = EYE.map(function(e){ return new RegExp('^(' + e[1] + ')'); });
+  var $ = function(id){ return document.getElementById(id); };
+  var rows = [], uid = 0, lastKey = null;
+
+  function nz(s){ return String(s).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function readCodes(){
+    var v = String($('a-icd').value || '').toUpperCase(), seen = {}, out = [], m, re = /[A-Z]\d{2}(?:\.?\d{1,2})?/g;
+    while ((m = re.exec(v))){
+      var c = m[0]; if (c.indexOf('.') < 0 && c.length > 3) c = c.slice(0, 3) + '.' + c.slice(3);
+      if (!seen[c]){ seen[c] = 1; out.push(c); }
+    }
+    return out;
+  }
+  function candidates(code){
+    var i;
+    for (i = 0; i < EYE.length; i++){
+      if (eyeRe[i].test(code)) return EYE[i][2].slice(0, MAXAUTO).map(function(x){ return {key: 'eye:' + EYE[i][0] + ':' + x[0], dx: x[0], goal: x[1], src: 'Khoa Mắt · ' + EYE[i][0], code: ''}; });
+    }
+    var list = FALLBACK;
+    for (i = 0; i < RULES.length; i++){ if (RULES[i][0].test(code)){ list = RULES[i][1]; break; } }
+    return list.map(function(c){ var r = byCode[c]; return {key: c, dx: r[2], goal: r[3], src: r[0] + ' · ' + r[1], code: r[0]}; });
+  }
+  function suggest(codes){
+    var lists = codes.map(candidates), out = [], seen = {}, n = 0, i, k;
+    for (i = 0; i < MAXAUTO && out.length < MAXAUTO; i++){
+      for (k = 0; k < lists.length && out.length < MAXAUTO; k++){
+        var c = lists[k][i]; if (c && !seen[c.key]){ seen[c.key] = 1; out.push(c); }
+      }
+    }
+    return out;
+  }
+
+  function status(t){ $('dx-status').textContent = t || ''; }
+  function fit(el){ el.style.height = 'auto'; if (el.scrollHeight) el.style.height = el.scrollHeight + 2 + 'px'; }
+  function fitAll(){ document.querySelectorAll('#dx-list textarea').forEach(fit); }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function paint(){
+    var box = $('dx-list');
+    if (!rows.length){
+      box.innerHTML = '<p class="dx-empty">Chưa có chẩn đoán điều dưỡng. Nhập mã bệnh ở tab Đánh giá người bệnh để nhận gợi ý, hoặc thêm từ danh mục bên dưới.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(function(r, i){
+      return '<div class="dxr" data-id="' + r.id + '"><div class="dxr-h"><span class="dxr-n">' + (i + 1) + '</span><span class="dxr-src">' + esc(r.src || 'Tự nhập') + '</span><button type="button" class="now" data-del="' + r.id + '" aria-label="Xóa dòng ' + (i + 1) + '">Xóa</button></div>' +
+        '<label for="dxd-' + r.id + '">Chẩn đoán điều dưỡng</label><textarea class="ta" id="dxd-' + r.id + '" data-f="dx" rows="2">' + esc(r.dx) + '</textarea>' +
+        '<label for="dxg-' + r.id + '">Mục tiêu chăm sóc</label><textarea class="ta" id="dxg-' + r.id + '" data-f="goal" rows="2" placeholder="Mỗi mục tiêu một dòng">' + esc(r.goal) + '</textarea></div>';
+    }).join('');
+    fitAll();
+  }
+  function add(o){
+    rows.push({id: ++uid, dx: o.dx || '', goal: o.goal || '', src: o.src || '', code: o.code || '', key: o.key || '', auto: !!o.auto, edited: false});
+  }
+  function regen(){
+    var codes = readCodes();
+    var keep = rows.filter(function(r){ return !r.auto || r.edited; });
+    var have = {}; keep.forEach(function(r){ if (r.key) have[r.key] = 1; });
+    var sug = suggest(codes).filter(function(s){ return !have[s.key]; });
+    var room = Math.max(0, MAXAUTO - keep.filter(function(r){ return r.auto; }).length);
+    rows = keep.slice();
+    var first = [];
+    sug.slice(0, room || MAXAUTO).forEach(function(s){ s.auto = true; first.push({id: ++uid, dx: s.dx, goal: s.goal, src: s.src, code: s.code, key: s.key, auto: true, edited: false}); });
+    rows = first.concat(rows);
+    lastKey = codes.join(';');
+    paintCodes(codes); paint();
+    status(codes.length ? (first.length ? 'Đã gợi ý ' + first.length + ' chẩn đoán theo mã ' + codes.join(', ') + '.' : 'Không có gợi ý mới.') : '');
+  }
+  function paintCodes(codes){
+    $('dx-codes').innerHTML = codes.map(function(c){ return '<span class="chip info">' + esc(c) + '</span>'; }).join('');
+    $('dx-hint').hidden = codes.length > 0;
+  }
+  function refresh(){
+    var key = readCodes().join(';');
+    if (key === lastKey) return;
+    regen();
+  }
+
+  /* ---------- Danh mục ---------- */
+  var DOMS = [], ALL = [];
+  CAT.forEach(function(r){ if (DOMS.indexOf(r[1]) < 0) DOMS.push(r[1]); ALL.push({code: r[0], dom: r[1], dx: r[2], goal: r[3], src: r[0] + ' · ' + r[1]}); });
+  EYE.forEach(function(e){ e[2].forEach(function(x){ ALL.push({code: '', dom: 'Khoa Mắt (theo bệnh)', dx: x[0], goal: x[1], src: 'Khoa Mắt · ' + e[0], eye: e[0]}); }); });
+  ALL.forEach(function(a){ a.h = nz(a.code + ' ' + a.dx + ' ' + a.goal + ' ' + (a.eye || '')); });
+  (function(){
+    var s = $('dx-dom'), h = '<option value="">Tất cả lĩnh vực và khoa Mắt (' + ALL.length + ')</option>';
+    DOMS.forEach(function(d){ h += '<option value="' + esc(d) + '">' + esc(d) + '</option>'; });
+    h += '<option value="Khoa Mắt (theo bệnh)">Khoa Mắt (theo bệnh)</option>';
+    s.innerHTML = h;
+  })();
+  var shown = [];
+  function renderCat(){
+    var q = nz($('dx-q').value.trim()), d = $('dx-dom').value, toks = q ? q.split(/\s+/) : [];
+    shown = ALL.filter(function(a){
+      if (d && a.dom !== d) return false;
+      for (var i = 0; i < toks.length; i++) if (a.h.indexOf(toks[i]) < 0) return false;
+      return true;
+    });
+    $('dx-cat').innerHTML = shown.length ? shown.map(function(a, i){
+      return '<li><span class="nm">' + esc(a.dx) + '</span><span class="gl">Mục tiêu: ' + esc(a.goal) + '</span><span class="tg">' + esc(a.src) + '</span><button type="button" class="add" data-add="' + i + '">Thêm</button></li>';
+    }).join('') : '<li><span class="nm">Không tìm thấy chẩn đoán phù hợp.</span></li>';
+    $('dx-count').textContent = shown.length + ' chẩn đoán điều dưỡng';
+  }
+
+  /* ---------- Sự kiện ---------- */
+  $('dx-list').addEventListener('input', function(e){
+    var t = e.target, row = t.closest('.dxr'); if (!row) return;
+    var r = rows.filter(function(x){ return x.id === Number(row.getAttribute('data-id')); })[0]; if (!r) return;
+    r[t.getAttribute('data-f')] = t.value; r.edited = true; fit(t);
+  });
+  $('dx-list').addEventListener('click', function(e){
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    var id = Number(b.getAttribute('data-del'));
+    rows = rows.filter(function(x){ return x.id !== id; }); paint(); status('Đã xóa một dòng.');
+  });
+  $('dx-reload').addEventListener('click', regen);
+  $('dx-blank').addEventListener('click', function(){
+    add({}); paint(); status('Đã thêm một dòng trống.');
+    var t = document.querySelector('#dx-list .dxr:last-child textarea'); if (t) t.focus();
+  });
+  $('dx-q').addEventListener('input', renderCat);
+  $('dx-dom').addEventListener('change', renderCat);
+  $('dx-cat').addEventListener('click', function(e){
+    var b = e.target.closest('[data-add]'); if (!b) return;
+    var a = shown[Number(b.getAttribute('data-add'))]; if (!a) return;
+    var key = a.code || ('eye:' + a.eye + ':' + a.dx);
+    if (rows.some(function(r){ return r.key === key; })){ status('Chẩn đoán này đã có trong danh sách.'); return; }
+    add({dx: a.dx, goal: a.goal, src: a.src, code: a.code, key: key}); paint();
+    status('Đã thêm: ' + a.dx);
+  });
+  document.addEventListener('click', function(e){ if (e.target.closest('#tab-dx')){ refresh(); setTimeout(fitAll, 0); } });
+  var timer; $('a-icd').addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(refresh, 300); });
+  setInterval(refresh, 1000);
+
+  window.__dxRows = function(){
+    return rows.map(function(r){ return {dx: r.dx.trim(), goal: r.goal.trim()}; }).filter(function(r){ return r.dx || r.goal; });
+  };
+  window.__dxReset = function(){ rows = []; lastKey = null; $('dx-q').value = ''; $('dx-dom').value = ''; renderCat(); paintCodes([]); paint(); status(''); };
+
+  renderCat(); paintCodes([]); paint();
+})();
+</script>
 
 <script>if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(function(){});}</script></body></html>
