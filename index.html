@@ -249,7 +249,7 @@ button,input{font-family:inherit}
 .tabs{grid-template-columns:repeat(3,1fr)}
 .tabs button{font-size:14.5px;padding:8px 6px}
 @media (max-width:420px){.tabs button{font-size:13px}}
-.dx-stack{display:flex;flex-direction:column;gap:16px;max-width:900px;margin:0 auto}
+.dx-stack{display:flex;flex-direction:column;gap:16px;max-width:1240px;margin:0 auto}
 .dx-codes{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .dx-codes:empty{display:none}
 .dx-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
@@ -261,6 +261,7 @@ button,input{font-family:inherit}
 .dxr .ta{min-height:104px;font-size:16px;line-height:1.55;background:var(--surface);overflow:hidden;resize:vertical}
 .dxr-cp{background:var(--surface);border:1px solid var(--accent);border-radius:8px;padding:5px 11px;min-height:32px;font-size:12.5px;font-weight:700;color:var(--accent);cursor:pointer}
 .dxr-cp:hover{background:var(--accent);color:var(--accent-fg)}
+@media (min-width:860px){.dxr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:16px;row-gap:6px;padding:16px}.dxr-h{grid-column:1/-1}.dxr>label:nth-of-type(1){grid-column:1;grid-row:2}.dxr>.ta:nth-of-type(1){grid-column:1;grid-row:3}.dxr>label:nth-of-type(2){grid-column:2;grid-row:2}.dxr>.ta:nth-of-type(2){grid-column:2;grid-row:3}.dxr .ta{min-height:150px}}
 .dx-empty{margin:0;padding:14px;border:1px dashed var(--line);border-radius:12px;font-size:14px;color:var(--muted)}
 .dx-find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 @media (max-width:560px){.dx-find{grid-template-columns:1fr}}
@@ -760,7 +761,7 @@ button,input{font-family:inherit}
           <button type="button" class="btn-s" id="dx-blank">Thêm dòng trống</button>
           <button type="button" class="btn-s" id="dx-copyall">Sao chép tất cả</button>
         </div>
-        <div id="dx-list" class="a-stack" style="gap:10px"></div>
+        <div id="dx-list" class="a-stack" style="gap:10px;max-width:none;width:100%"></div>
         <p class="dx-status" id="dx-status" role="status"></p>
         <p class="lead">Danh mục theo 88 chẩn đoán điều dưỡng (mã CĐĐD-VN, lĩnh vực theo NANDA-I 2021–2023) và danh mục khoa Mắt của Trung tâm Y tế Giồng Riềng. Gợi ý chỉ là chẩn đoán có thể gặp theo nhóm bệnh, cần đối chiếu dữ liệu thực tế của người bệnh (dấu hiệu, triệu chứng, yếu tố liên quan) trước khi ghi vào hồ sơ. Các dòng ở đây được đưa vào phiếu Word khi bấm Lưu.</p>
       </section>
