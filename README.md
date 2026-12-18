@@ -14,7 +14,8 @@
   - Hướng điều trị và chăm sóc tự gợi ý theo nhóm chẩn đoán, sửa và bổ sung được.
   - Sinh hiệu, Glasgow, đau, cân nặng/chiều cao lý tưởng; xuất phiếu Word (.docx).
 - **Tab Chẩn đoán điều dưỡng:** từ mã ICD-10 đã nhập, tự gợi ý 3–4 chẩn đoán điều dưỡng thiết yếu kèm mục tiêu chăm sóc (dùng 88 chẩn đoán mã CĐĐD-VN theo NANDA-I 2021–2023 và danh mục khoa Mắt). Sửa, xóa, thêm dòng trống hoặc thêm từ danh mục đầy đủ của mọi chuyên khoa; các dòng được đưa vào phiếu Word.
-- Chạy hoàn toàn offline: phông chữ, danh mục ICD-10 và mọi chức năng đều nằm sẵn trong ứng dụng.
+- **Tab Tương tác thuốc:** kiểm tra thuốc – thuốc, thuốc – thực phẩm (bưởi, rượu, sữa…), thuốc – bệnh nền (lấy mã ICD từ "Đánh giá người bệnh"), theo tuổi và thai kỳ; ô hỏi nhanh bằng câu tự nhiên; khi có mạng tự đối chiếu tờ HDSD của FDA Mỹ (openFDA); nút Hỏi ChatGPT/Claude soạn sẵn câu hỏi kèm bằng chứng. Dữ liệu do trợ lý AI biên soạn, chưa qua thẩm định của Hội đồng Thuốc và Điều trị, chỉ để tham khảo.
+- Chạy offline: phông chữ, danh mục ICD-10 và mọi chức năng đều nằm sẵn trong ứng dụng (riêng phần đối chiếu tờ HDSD FDA và nút hỏi AI cần mạng).
 
 ## Cài lên điện thoại
 - **Android:** tải file APK ở trên, mở file, cho phép cài từ nguồn không xác định. Nếu Play Protect cảnh báo, chọn "Vẫn cài đặt".
